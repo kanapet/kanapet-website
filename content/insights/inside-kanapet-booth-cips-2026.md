@@ -2,10 +2,11 @@
 {
   "title": "Inside KANAPET’s Booth at CIPS 2026",
   "slug": "inside-kanapet-booth-cips-2026",
-  "description": "Visit KANAPET at CIPS 2026 in Guangzhou. See bird cages and hamster habitats on display in Hall 11.3, Booth G053, with five photos from the show.",
-  "summary": "It’s the second day of the China International Pet Show in Guangzhou. At Booth G053 in Hall 11.3, a wooden perch rises above one of our bird cages and a clear tunnel loops over a hamster habitat. Both are easy to spot from the aisle.",
+  "description": "Five photos from KANAPET’s CIPS 2026 booth in Guangzhou, showing bird cages and hamster habitats. Contact us about wholesale sourcing and custom projects.",
+  "summary": "On November 13, 2026, the second day of CIPS in Guangzhou, we photographed our display at Booth G053 in Hall 11.3. A wooden perch rises above one of our bird cages and a clear tunnel loops over a hamster habitat.",
   "category": "Exhibition",
   "datePublished": "2026-11-13",
+  "dateModified": "2026-11-29",
   "coverImage": "/images/insights/cips-2026-booth.webp",
   "coverAlt": "The KANAPET sign above Booth G053 in Hall 11.3",
   "imageDimensions": {
@@ -52,4 +53,4 @@ On the hamster display, a clear tunnel runs up the outside of one habitat, over 
 
 ![Clear external tunnel above a hamster habitat with a yellow wheel and pink saucer](/images/insights/cips-2026-hamster-habitat.webp)
 
-If you’re choosing cages for your shop or planning a private label range, come and look at the samples with us. We can discuss which colours and accessories suit your range, as well as OEM and ODM projects. You’ll find us in Area B of the China Import and Export Fair Complex through November 15.
+Interested in the bird cages or hamster habitats shown here? [Contact KANAPET](/contact.html) with the product or photo you are referring to, your destination market and estimated order quantity. For a custom product, see [what to prepare for a quotation](/insights/custom-pet-product-quotation-checklist/).
