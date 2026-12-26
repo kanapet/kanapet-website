@@ -1730,7 +1730,7 @@ window.KANAPET_PRODUCTS = [
     "id": "bird-bathroom-small",
     "slug": "bird-bathroom-small",
     "name": "4.7\" Hanging Bird Bath",
-    "category": "bird-accessories",
+    "category": "bird-baths",
     "series": "bird-bathroom",
     "size": "13*12*13",
     "moq": "180 pcs per color",
@@ -1763,7 +1763,10 @@ window.KANAPET_PRODUCTS = [
       "images/products/gallery/bird-bath-47-scene-3.jpg",
       "images/products/gallery/bird-bath-47-scene-4.jpg"
     ],
-    "accessory_type": "universal",
+    "features": [
+      "Order this bird bath wholesale without purchasing a cage.",
+      "Each complete batch ships in two cartons, one for the lids and one for the bases."
+    ],
     "moq_unit": "pc",
     "color_images": {
       "White": "images/products/excel-bird-bathroom-small-white-669704d5.jpg",
@@ -1816,7 +1819,7 @@ window.KANAPET_PRODUCTS = [
     "id": "bird-space-bathroom-regular",
     "slug": "bird-space-bathroom-regular",
     "name": "7.7\" Hanging Bird Bath with Drawer",
-    "category": "bird-accessories",
+    "category": "bird-baths",
     "series": "bird-space-bathroom",
     "size": "18*18*18",
     "moq": 100,
@@ -1839,7 +1842,10 @@ window.KANAPET_PRODUCTS = [
       "images/products/excel-bird-bath-drawer-white-e019667c.jpg",
       "images/products/excel-bird-bath-drawer-clear-e5d503b9.jpg"
     ],
-    "accessory_type": "universal",
+    "features": [
+      "Order this bird bath wholesale without purchasing a cage.",
+      "Each bird bath is packed in its own carton."
+    ],
     "moq_unit": "pc",
     "image_source": "excel",
     "image_variants": [
@@ -1868,7 +1874,7 @@ window.KANAPET_PRODUCTS = [
     "id": "bird-space-bathroom-grate",
     "slug": "bird-space-bathroom-grate",
     "name": "Hanging Bird Bathroom & Feeder",
-    "category": "bird-accessories",
+    "category": "bird-baths",
     "series": "bird-space-bathroom",
     "size": "17.7*19.5*19.5",
     "moq": 100,
@@ -1891,7 +1897,10 @@ window.KANAPET_PRODUCTS = [
       "images/products/gallery/bathroom-feeder-scene-2.jpg",
       "images/products/gallery/bathroom-feeder-scene-3.jpg"
     ],
-    "accessory_type": "dedicated",
+    "features": [
+      "Order this bird bath wholesale without purchasing a cage.",
+      "Each bird bath is packed in its own carton."
+    ],
     "moq_unit": "pc"
   },
   {
@@ -4417,7 +4426,12 @@ window.KANAPET_CATEGORIES = {
   },
   "bird-accessories": {
     "name": "Bird Cage Accessories",
-    "desc": "Bathrooms, nesting boxes, feeders, water bottles, perches and more.",
+    "desc": "Nesting boxes, feeders, water bottles, perches and more.",
+    "icon": "feather"
+  },
+  "bird-baths": {
+    "name": "Bird Baths",
+    "desc": "Hanging bird baths for wholesale buyers.",
     "icon": "feather"
   },
   "bird-travel": {

@@ -303,6 +303,40 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn(f'{total} products ', cta.find('p')[0].text())
                 self.assertEqual(cta.find('a')[0].attrs['href'].lstrip('/'), 'products.html')
 
+    def test_bird_baths_are_listed_and_ordered_independently(self):
+        slugs = ['bird-bathroom-small', 'bird-space-bathroom-regular', 'bird-space-bathroom-grate']
+        listings = [Document((self.public / name).read_text()).root
+                    for name in ['products.html', 'bird-supplies.html']]
+        llms = (self.public / 'llms.txt').read_text()
+        baths = llms.split('### Bird Baths\n')[1].split('### ')[0]
+        for slug in slugs:
+            with self.subTest(slug=slug):
+                url = f'/product/{slug}.html'
+                self.assertEqual(llms.count(SITE + url), 1)
+                self.assertIn('available wholesale without a cage purchase',
+                              next(line for line in baths.splitlines() if SITE + url in line))
+                self.check_bird_bath(slug, url, listings)
+
+    def check_bird_bath(self, slug, url, listings):
+        bath, = [p for p in self.products if p['slug'] == slug]
+        self.assertEqual(bath['category'], 'bird-baths')
+        self.assertNotIn('accessory_type', bath)
+        for doc in listings:
+            card, = [c for c in doc.find('div', **{'class': 'product-card'})
+                     if c.find('a', href=url)]
+            self.assertEqual(card.attrs['data-cat'], 'bird-baths')
+            self.assertIn('Bird Baths', card.text())
+        detail = Document((self.public / url.lstrip('/')).read_text()).root
+        self.assertIn('Wholesale Bird Baths', detail.find('title')[0].text())
+        self.assertIn('without purchasing a cage', detail.find('div', **{'class': 'product-detail-info'})[0].text())
+        self.assertNotIn('Compatible with most standard cage models', detail.text())
+        self.assertEqual(strict_json(detail.find(id='product-jsonld')[0].text())['category'], 'Bird Baths')
+        crumb = strict_json(detail.find(id='breadcrumb-jsonld')[0].text())['itemListElement'][-2]
+        self.assertEqual(crumb['name'], 'Bird Baths')
+        self.assertEqual(crumb['item'], SITE + '/products.html?cat=bird-baths')
+        for key in ('description', 'keywords'):
+            self.assertNotIn('bird cage accessories', detail.find('meta', name=key)[0].attrs['content'].lower())
+
     def test_regenerate_in_order_with_dedicated_and_escaped_names(self):
         from sync_product_output import catalog_products, sync_catalog
         sample = dict(self.products[0], slug='sample', name='A & B </script> "cage"')

@@ -100,6 +100,23 @@ function checkView(items) {
 }
 const current = vm.runInContext('products.filter(isCatalogProduct)', sandbox);
 assert.deepEqual(Array.from(current, p => p.slug), listed.map(p => p.slug));
+const bathSlugs = ['bird-bathroom-small', 'bird-space-bathroom-regular', 'bird-space-bathroom-grate'];
+for (const slug of bathSlugs) {
+  sandbox.bath = listed.find(p => p.slug === slug);
+  assert.ok(sandbox.bath);
+  assert.match(vm.runInContext('catalogLabel(bath)', sandbox), /· Bird Baths$/);
+  assert.ok(vm.runInContext("catalogGroup('bird').subcategories.find(s => s.id === 'baths').matches(bath)", sandbox));
+  assert.ok(!vm.runInContext("catalogGroup('bird').subcategories.find(s => s.id === 'accessories').matches(bath)", sandbox));
+}
+for (const cage of catalog.filter(p => ['bird-cages', 'bird-travel'].includes(p.category))) {
+  sandbox.cage = cage;
+  const live = vm.runInContext('renderCompatibleAccessories(cage)', sandbox);
+  const page = readFileSync(new URL('../public/product/' + cage.slug + '.html', import.meta.url), 'utf8');
+  const recommendations = html => Array.from(html.matchAll(/class="accessory-card"[^>]*?\/product\/([^']+)\.html/g), m => m[1]);
+  const selected = recommendations(live);
+  assert.ok(selected.length > 0 && selected.every(slug => !bathSlugs.includes(slug)), cage.slug);
+  assert.deepEqual(recommendations(page), selected, cage.slug + ' static accessory recommendations');
+}
 assert.deepEqual(checkView(listed), JSON.parse(rawList));
 checkView(listed.filter(p => p.category === 'bird-travel').reverse());
 checkView([]);

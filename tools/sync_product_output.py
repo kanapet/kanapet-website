@@ -141,6 +141,9 @@ ACCESSORY_SNIPPETS = {'bird-seed-huller': ('Contact us', 'Source the Bird Seed H
 
 
 def meta_description(product, category):
+    if product['category'] == 'bird-baths':
+        size = format_size(product.get('size'))
+        return f"{product['name']} measures {size}. Order wholesale without purchasing a cage. MOQ from {format_moq(product.get('moq'))}."
     snippet = ACCESSORY_SNIPPETS.get(product["slug"])
     if snippet and product.get("moq") == snippet[0]:
         return snippet[1].format(size=format_size(product.get("size")))
@@ -419,6 +422,13 @@ def sync_page(source, product, categories):
     source = re.sub(r'(<div class="product-detail-info">\s*<div[^>]*>).*?(</div>)', lambda m: m[1] + text(product.get('display_category', category)) + m[2], source, count=1, flags=re.DOTALL)
     description = meta_description(product, category)
     escaped_description = text(description)
+    if product['category'] == 'bird-baths':
+        title = text(f"{product['name']} | Wholesale {category} | KANAPET")
+        keywords = text(f"{product['name']}, wholesale bird baths, hanging bird bath")
+        source = replace_once(source, r'<title>.*?</title>', lambda m: '<title>' + title + '</title>', slug + ' title')
+        source = replace_once(source, r'(<meta property="og:title" content=").*?("\s*/?>)', lambda m: m[1] + title + m[2], slug + ' OG title')
+        source = re.sub(r'(<meta name="keywords" content=").*?("\s*/?>)', lambda m: m[1] + keywords + m[2], source, count=1)
+        source = source.replace('Explore more products in this category', 'Explore other bird supplies')
     if slug in PRIORITY:
         title = PRIORITY[slug] + ' Wholesale | KANAPET'
         source = replace_once(source, r'<title>.*?</title>', lambda m: '<title>' + text(title) + '</title>', slug + ' title')
@@ -717,7 +727,8 @@ def sync_catalog_cta(source, count):
 
 CATEGORY_INTROS = {
     "bird-cages": "Premium bird cages in transparent, wire and stainless steel options — 650, 490, 470 and 400 series.",
-    "bird-accessories": "Bathrooms, nesting boxes, feeders, water bottles, perches and more.",
+    "bird-accessories": "Nesting boxes, feeders, water bottles, perches and more.",
+    "bird-baths": "Hanging bird baths for wholesale buyers.",
     "bird-travel": "Compact travel cages for birds — 23cm to 42cm, multi-color options.",
     "smart-pet-products": "Smart feeders and water dispensers for modern pet care.",
     "hamster-cages": "Transparent PET hamster cages and folding cage models. Compare model-specific dimensions, materials and ordering details on the linked product pages.",
@@ -741,6 +752,8 @@ def llms_catalog(products, categories):
             facts.append("MOQ " + (moq or "contact for order-specific quantity"))
             if product.get("material"):
                 facts.append(product["material"])
+            if product["category"] == "bird-baths":
+                facts.append("available wholesale without a cage purchase")
             lines.append(
                 f"- [{product['name']}]({SITE}/product/{product['slug']}.html) — " + ", ".join(facts)
             )

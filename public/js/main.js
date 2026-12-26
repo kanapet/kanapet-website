@@ -280,8 +280,7 @@ function formatMoq(moq) {
   return /^\d+(?:\.\d+)?$/.test(value) ? `${value} pcs` : value;
 }
 
-// Display taxonomy for the catalog. Product data keeps its original category IDs
-// so existing product pages and legacy ?cat= links remain compatible.
+// Display groups can span multiple product categories. Preserve legacy filter URLs.
 const BIRD_STAND_IDS = new Set(['bird-400-frame', 'bird-470-frame', 'bird-490-climbing-rack']);
 const HAMSTER_EXERCISE_PATTERN = /Running Wheel|Exercise Wheel|Exercise Disc|Running Ball/;
 const CATALOG_GROUPS = [
@@ -296,10 +295,10 @@ const CATALOG_GROUPS = [
       { id: 'accessories', label: 'Accessories', matches: p => p.category === 'bird-accessories', subcategories: [
         { id: 'feeding', label: 'Feeders & Water Bottles', matches: p => ['bird-feeder-cup-no1','bird-feeder-cup-no3-white','bird-feeder-cup-no3-transparent-hook','bird-feeder-cup-no4','bird-feeder-cup-no10','bird-feeding-cup-spring-door','bird-feeder-cup-anti-spill','bird-no-mess-parrot-feeder','bird-130ml-kettle','bird-200ml-kettle','travel-feeding-set'].includes(p.id) },
         { id: 'seed-blowers', label: 'Seed Blowers', matches: p => p.id === 'bird-seed-huller' },
-        { id: 'care', label: 'Bird Baths & Care', matches: p => ['bird-bathroom-small','bird-space-bathroom-regular','bird-space-bathroom-grate'].includes(p.id) },
         { id: 'breeding', label: 'Nests & Breeding Boxes', matches: p => ['bird-parrot-nest','bird-parrot-nest-small','bird-parrot-nest-large','bird-breeding-box'].includes(p.id) },
         { id: 'enrichment', label: 'Toys & Perches', matches: p => ['bird-windmill-toy','bird-perch-stick'].includes(p.id) },
       ] },
+      { id: 'baths', label: 'Bird Baths', matches: p => p.category === 'bird-baths' },
       { id: 'travel', label: 'Travel Carriers', matches: p => p.category === 'bird-travel' },
     ],
   },
@@ -319,6 +318,7 @@ const CATALOG_GROUPS = [
 const LEGACY_CATEGORY_TO_CATALOG = {
   'bird-cages': { group: 'bird' },
   'bird-accessories': { group: 'bird', subcategory: 'accessories' },
+  'bird-baths': { group: 'bird', subcategory: 'baths' },
   'bird-travel': { group: 'bird', subcategory: 'travel' },
   'smart-pet-products': { group: 'bird', subcategory: 'smart-products' },
   'hamster-cages': { group: 'hamster', subcategory: 'cages' },
@@ -801,10 +801,10 @@ function renderCompatibleAccessories(product) {
         ${compatible.map(acc => `
           <div class="accessory-card" onclick="window.location.href='/product/${acc.slug}.html'" ${KEYBOARD_LINK_ATTRS}>
             <div class="accessory-image">
-              <img src="${absImg(acc.image)}" alt="${acc.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'placeholder\\'>📦</div>'">
+              <img src="${absImg(acc.image)}" alt="${escapeProductText(acc.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'placeholder\\'>📦</div>'">
             </div>
             <div class="accessory-info">
-              <h3>${acc.name}</h3>
+              <h3>${escapeProductText(acc.name)}</h3>
               ${acc.size ? `<p class="accessory-size">${formatSize(acc.size)}</p>` : ''}
               <span class="dedicated-badge">Dedicated Fit</span>
             </div>
@@ -821,10 +821,10 @@ function renderCompatibleAccessories(product) {
         ${recommended.map(acc => `
           <div class="accessory-card" onclick="window.location.href='/product/${acc.slug}.html'" ${KEYBOARD_LINK_ATTRS}>
             <div class="accessory-image">
-              <img src="${absImg(acc.image)}" alt="${acc.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'placeholder\\'>📦</div>'">
+              <img src="${absImg(acc.image)}" alt="${escapeProductText(acc.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'placeholder\\'>📦</div>'">
             </div>
             <div class="accessory-info">
-              <h3>${acc.name}</h3>
+              <h3>${escapeProductText(acc.name)}</h3>
               ${acc.size ? `<p class="accessory-size">${formatSize(acc.size)}</p>` : ''}
               <span class="universal-badge">Universal Fit</span>
             </div>
@@ -859,6 +859,11 @@ function setupFilters() {
   let activeGroup = params.get('group') || legacy?.group || 'all';
   let activeSubcategory = params.get('sub') || legacy?.subcategory || null;
   let activeTertiary = params.get('type') || legacy?.tertiary || null;
+  // Previously shared Bird Baths & Care links point to the independent filter.
+  if (activeGroup === 'bird' && activeSubcategory === 'accessories' && activeTertiary === 'care') {
+    activeSubcategory = 'baths';
+    activeTertiary = null;
+  }
   let activeColor = params.get('color') || null;
   let legacyCategory = LEGACY_PRESERVED_CATEGORIES.has(params.get('cat')) ? params.get('cat') : null;
   let sortBy = sortSelect?.value || 'featured';

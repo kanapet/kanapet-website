@@ -6,9 +6,9 @@ ROOT=Path(__file__).resolve().parents[1];P=ROOT/'public';E=html.escape
 def group(p):
  s=p['slug']
  if p['category']=='smart-pet-products':return 'Smart Feeding & Watering'
+ if p['category']=='bird-baths':return 'Bird Baths & Care'
  if p['category']=='bird-accessories':
   if any(term in s for term in ('kettle','feeder','feeding')):return 'Feeders & Water Bottles'
-  if 'bathroom' in s:return 'Bird Baths & Care'
   if 'nest' in s or 'breeding' in s:return 'Nests & Breeding Boxes'
   if s=='bird-seed-huller':return 'Seed Blowers'
   return 'Toys & Perches'
@@ -26,12 +26,13 @@ def build():
  ps=json.loads((P/'data/products.json').read_text(encoding='utf-8'));cs=json.loads((P/'data/categories.json').read_text(encoding='utf-8'))
  source=(P/'products.html').read_text(encoding='utf-8');header=re.search(r'<header>.*?</header>',source,re.S)[0];footer=source[source.index('<footer>'):]
  for kind in ['bird','hamster']:
-  subset=[p for p in ps if p['category'] == kind+'-accessories']
+  supply_categories = {'bird-accessories', 'bird-baths'} if kind == 'bird' else {'hamster-accessories'}
+  subset=[p for p in ps if p['category'] in supply_categories]
   groups={}
   for p in subset:groups.setdefault(group(p),[]).append(p)
   filters=''
   if kind=='bird':
-   filters='<nav class="bird-supply-filters" aria-label="Bird accessory categories"><button type="button" class="active" data-filter="all">All Accessories</button>'+''.join(f'<button type="button" data-filter="{i}">{E(label)}</button>' for i,label in enumerate(groups))+'</nav>'
+   filters='<nav class="bird-supply-filters" aria-label="Bird supply categories"><button type="button" class="active" data-filter="all">All Bird Supplies</button>'+''.join(f'<button type="button" data-filter="{i}">{E(label)}</button>' for i,label in enumerate(groups))+'</nav>'
   sections=[]
   for i,(label,items) in enumerate(groups.items()):
    dedicated=any(p.get('accessory_type')=='dedicated' for p in items)

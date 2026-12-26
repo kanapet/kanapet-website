@@ -6,7 +6,12 @@
   },
   "bird-accessories": {
     "name": "Bird Cage Accessories",
-    "desc": "Bathrooms, nesting boxes, feeders, water bottles, perches and more.",
+    "desc": "Nesting boxes, feeders, water bottles, perches and more.",
+    "icon": "feather"
+  },
+  "bird-baths": {
+    "name": "Bird Baths",
+    "desc": "Hanging bird baths for wholesale buyers.",
     "icon": "feather"
   },
   "bird-travel": {
