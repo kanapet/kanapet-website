@@ -1100,6 +1100,7 @@ footer {
 .catalog-category-card.active .catalog-category-icon { background: rgba(255,255,255,.16); }
 .catalog-category-card.active b { background: #fff; color: #0084d8; }
 .catalog-page-section { padding-top: 42px; background: #fff; }
+[data-catalog-controls][hidden] { display: none; }
 .catalog-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .catalog-list-heading h2 { color: #0a285b; font-size: 31px; letter-spacing: -.7px; line-height: 1.15; }
 .catalog-list-heading h2 > span { color: #657899; font-size: 23px; font-weight: 500; }

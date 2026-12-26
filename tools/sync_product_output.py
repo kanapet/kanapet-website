@@ -625,11 +625,15 @@ def swatches(product):
     return '<div class="color-swatches">' + "".join(spans) + "</div>"
 
 
+def catalog_products(products):
+    """Select the main catalog in source order. Detail and supply pages keep their own scopes."""
+    return [p for p in products if p.get("accessory_type") != "dedicated"]
+
+
 def catalog_cards(products, categories):
+    """Render the exact selection supplied by the calling page."""
     cards = []
     for product in products:
-        if product.get("accessory_type") == "dedicated":
-            continue
         slug = product["slug"]
         size = format_size(product.get("size"))
         moq = format_moq(product.get("moq"))
@@ -650,6 +654,65 @@ def catalog_cards(products, categories):
         </div>
       </div>''')
     return "\n".join(line.rstrip() for line in "\n".join(cards).splitlines())
+
+
+def product_count(count):
+    return f"{count} product{'' if count == 1 else 's'}"
+
+
+def sync_catalog(source, listed, categories):
+    """The heading, structured list and no-script cards describe the same products."""
+    def schema(match):
+        page = json.loads(match[1])
+        if page.get("@type") != "CollectionPage" or page.get("url") != SITE + "/products.html":
+            raise ValueError("Expected the main product collection")
+        # Remove the old category summary from the CollectionPage itself.
+        page.pop("numberOfItems", None)
+        page.pop("itemListElement", None)
+        page["mainEntity"] = {
+            "@type": "ItemList",
+            "numberOfItems": len(listed),
+            "itemListElement": [
+                {"@type": "ListItem", "position": pos, "name": p["name"],
+                 "url": f"{SITE}/product/{p['slug']}.html"}
+                for pos, p in enumerate(listed, 1)
+            ],
+        }
+        payload = compact_json(page).replace("<", r"\u003c")
+        return f'<script type="application/ld+json" id="catalog-schema">{payload}</script>'
+
+    source = replace_once(
+        source, r'<script type="application/ld\+json"(?: id="catalog-schema")?>(.*?)</script>',
+        schema, "catalog structured data", re.DOTALL,
+    )
+    source = replace_once(
+        source, r'(<span id="catalog-count">)[^<]*(</span>)',
+        lambda m: m[1] + product_count(len(listed)) + m[2], "catalog count",
+    )
+    pattern = r'(<div class="products-grid" id="all-products" data-prerendered="1">).*?(\n    </div>\n  </div>\n</section>\n\n<section class="cta-banner">)'
+    return replace_once(
+        source, pattern,
+        lambda m: m[1] + "\n" + catalog_cards(listed, categories) + m[2],
+        "product catalog grid", re.DOTALL,
+    )
+
+
+def sync_catalog_stat(source, count):
+    return replace_once(
+        source,
+        r'<div class="stat-num"(?: id="catalog-total")?>[^<]*</div>'
+        r'<div class="stat-label">(?:SKUs — Bird, Hamster & Small Pet Products|Products in Our Catalog)</div>',
+        f'<div class="stat-num" id="catalog-total">{count}</div><div class="stat-label">Products in Our Catalog</div>',
+        "homepage catalog total",
+    )
+
+
+def sync_catalog_cta(source, count):
+    return replace_once(
+        source, r'(<h2>Browse Our Full Catalog</h2>\s*<p>)[^<]*(</p>)',
+        lambda m: m[1] + product_count(count) + " for birds, hamsters and other small pets." + m[2],
+        "product catalog call to action",
+    )
 
 
 CATEGORY_INTROS = {
@@ -697,9 +760,13 @@ def build_outputs():
     categories_for_pages = dict(categories)
     categories_for_pages["_products"] = products
     outputs = {}
+    listed = catalog_products(products)
+    home = PUBLIC / "index.html"
+    outputs[home] = sync_catalog_stat(home.read_text(encoding="utf-8"), len(listed))
     for product in products:
         path = PUBLIC / "product" / f"{product['slug']}.html"
         page = sync_page(path.read_text(encoding="utf-8"), product, categories_for_pages)
+        page = sync_catalog_cta(page, len(listed))
         outputs[path] = rewrite_legacy_asset_references(
             rewrite_legacy_product_references(page, products)
         )
@@ -707,7 +774,7 @@ def build_outputs():
     # The legacy local detail renderer needs the same display groups. Keep this
     # small payload on product.html only, separate from the product data.
     legacy_path = PUBLIC / "product.html"
-    legacy = legacy_path.read_text(encoding="utf-8")
+    legacy = sync_catalog_cta(legacy_path.read_text(encoding="utf-8"), len(listed))
     payload = compact_json(COMPARISONS).replace("<", r"\u003c")
     outputs[legacy_path] = replace_once(
         legacy,
@@ -718,15 +785,7 @@ def build_outputs():
     )
 
     products_path = PUBLIC / "products.html"
-    source = products_path.read_text(encoding="utf-8")
-    pattern = r'(<div class="products-grid" id="all-products" data-prerendered="1">).*?(\n    </div>\n  </div>\n</section>\n\n<section class="cta-banner">)'
-    outputs[products_path] = replace_once(
-        source,
-        pattern,
-        lambda match: match.group(1) + "\n" + catalog_cards(products, categories) + match.group(2),
-        "product catalog grid",
-        re.DOTALL,
-    )
+    outputs[products_path] = sync_catalog(products_path.read_text(encoding="utf-8"), listed, categories)
 
     llms_path = PUBLIC / "llms.txt"
     source = llms_path.read_text(encoding="utf-8")

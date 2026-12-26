@@ -64,3 +64,46 @@ for (const product of catalog) {
   assert.ok(!legacy.includes('class="spec-table" style="font-size:13px;"'), product.slug);
 }
 console.log('Static and legacy product comparisons agree for ' + catalog.length + ' pages');
+
+// The static catalog is the reference for the initial render, including URL order.
+const catalogHTML = readFileSync(new URL('../public/products.html', import.meta.url), 'utf8');
+const rawList = catalogHTML.match(/<script type="application\/ld\+json" id="catalog-schema">([^<]*)<\/script>/)[1];
+const catalogNodes = new Map([
+  ['all-products', {}], ['catalog-page-title', {}], ['catalog-schema', { textContent: rawList }],
+]);
+const sandbox = vm.createContext({
+  document: { addEventListener() {}, getElementById(id) { return catalogNodes.get(id); } },
+  window: {}, URL, catalog, fixtureCategories: categories,
+});
+vm.runInContext(source, sandbox);
+vm.runInContext('products = catalog; categories = fixtureCategories;', sandbox);
+const listed = catalog.filter(p => p.accessory_type !== 'dedicated');
+function checkView(items) {
+  sandbox.selection = items;
+  vm.runInContext("renderCatalog(selection, 'All products')", sandbox);
+  const heading = catalogNodes.get('catalog-page-title').innerHTML;
+  const cards = catalogNodes.get('all-products').innerHTML;
+  const script = catalogNodes.get('catalog-schema').textContent;
+  const collection = JSON.parse(script);
+  const list = collection.mainEntity;
+  assert.ok(heading.includes('id="catalog-count">' + items.length + (items.length === 1 ? ' product' : ' products') + '</span>'));
+  assert.equal(list.numberOfItems, items.length);
+  assert.equal(list.itemListElement.length, items.length);
+  assert.equal(cards.includes('No products found.'), !items.length);
+  assert.ok(!script.includes('<'));
+  const links = Array.from(cards.matchAll(/<a href="([^"]+)" class="product-name-link">/g), m => m[1]);
+  assert.deepEqual(links, items.map(p => '/product/' + p.slug + '.html'));
+  assert.deepEqual(list.itemListElement, items.map((p, i) => ({
+    '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(links[i], collection.url).href,
+  })));
+  return collection;
+}
+const current = vm.runInContext('products.filter(isCatalogProduct)', sandbox);
+assert.deepEqual(Array.from(current, p => p.slug), listed.map(p => p.slug));
+assert.deepEqual(checkView(listed), JSON.parse(rawList));
+checkView(listed.filter(p => p.category === 'bird-travel').reverse());
+checkView([]);
+checkView([{ ...listed[0], name: 'Example & "sample" </script>' }]);
+assert.ok(catalogNodes.get('all-products').innerHTML.includes('Example &amp; &quot;sample&quot; &lt;/script&gt;'));
+assert.deepEqual(checkView(listed), JSON.parse(rawList));
+console.log('Catalog cards, counts and ItemList agree before and after filtering');

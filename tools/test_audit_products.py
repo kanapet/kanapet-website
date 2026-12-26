@@ -260,6 +260,63 @@ class ProductAuditTests(unittest.TestCase):
         self.assertEqual(doc.find('h1')[0].text(), 'A & B')
 
 
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.public = Path(__file__).resolve().parents[1] / 'public'
+        self.products = json.loads((self.public / 'data/products.json').read_text())
+        self.categories = json.loads((self.public / 'data/categories.json').read_text())
+
+    def check_catalog(self, source, products):
+        expected = [p for p in products if p.get('accessory_type') != 'dedicated']
+        doc = Document(source).root
+        grid, = doc.find(id='all-products')
+        cards = grid.find('div', **{'class': 'product-card'})
+        count, = doc.find(id='catalog-count')
+        self.assertEqual(count.text(), f"{len(expected)} product{'' if len(expected) == 1 else 's'}")
+        self.assertEqual(len(cards), len(expected))
+        script, = doc.find('script', type='application/ld+json', id='catalog-schema')
+        page = strict_json(script.text())
+        self.assertEqual(page['@type'], 'CollectionPage')
+        self.assertEqual(page['url'], SITE + '/products.html')
+        self.assertNotIn('numberOfItems', page)
+        self.assertNotIn('itemListElement', page)
+        listing = page['mainEntity']
+        self.assertEqual(listing['@type'], 'ItemList')
+        self.assertEqual(listing['numberOfItems'], len(expected))
+        self.assertEqual(len(listing['itemListElement']), len(expected))
+        for i, (product, card, entry) in enumerate(zip(expected, cards, listing['itemListElement']), 1):
+            path = f"/product/{product['slug']}.html"
+            self.assertEqual([link.attrs['href'] for link in card.find('a')], [path] * 3)
+            self.assertEqual(card.find('h3')[0].text(), product['name'])
+            self.assertEqual(entry, {'@type': 'ListItem', 'position': i, 'name': product['name'], 'url': SITE + path})
+
+    def test_built_counts_follow_cards_on_all_entry_points(self):
+        self.check_catalog((self.public / 'products.html').read_text(), self.products)
+        total = sum(p.get('accessory_type') != 'dedicated' for p in self.products)
+        home = Document((self.public / 'index.html').read_text()).root
+        stat, = home.find(id='catalog-total')
+        self.assertEqual(stat.text(), str(total))
+        for path in [self.public / 'product.html', *(self.public / 'product').glob('*.html')]:
+            with self.subTest(path=path.name):
+                doc = Document(path.read_text()).root
+                cta, = doc.find('section', **{'class': 'cta-banner'})
+                self.assertIn(f'{total} products ', cta.find('p')[0].text())
+                self.assertEqual(cta.find('a')[0].attrs['href'].lstrip('/'), 'products.html')
+
+    def test_regenerate_in_order_with_dedicated_and_escaped_names(self):
+        from sync_product_output import catalog_products, sync_catalog
+        sample = dict(self.products[0], slug='sample', name='A & B </script> "cage"')
+        other = dict(sample, slug='second', name='Second')
+        special = dict(sample, slug='hidden', accessory_type='dedicated')
+        page = (self.public / 'products.html').read_text()
+        for products in ([sample, special, other], [other, sample], [special, other], [special], [sample]):
+            with self.subTest(slugs=[p['slug'] for p in products]):
+                listed = catalog_products(products)
+                page = sync_catalog(page, listed, self.categories)
+                self.check_catalog(page, products)
+                self.assertEqual(sync_catalog(page, listed, self.categories), page)
+
+
 class ComparisonTests(unittest.TestCase):
     def setUp(self):
         self.public = Path(__file__).resolve().parents[1] / 'public'

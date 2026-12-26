@@ -338,10 +338,14 @@ function catalogLabel(product) {
   return subcategory ? `${group.label} · ${subcategory.label}` : group.label;
 }
 
+function isCatalogProduct(product) {
+  return product.accessory_type !== 'dedicated';
+}
+
 function updateCatalogCategoryCounts() {
   document.querySelectorAll('[data-category-count]').forEach(el => {
     const group = catalogGroup(el.dataset.categoryCount);
-    const count = products.filter(product => product.accessory_type !== 'dedicated' && group.matches(product)).length;
+    const count = products.filter(product => isCatalogProduct(product) && group.matches(product)).length;
     el.textContent = `${count} product${count === 1 ? '' : 's'}`;
   });
 }
@@ -353,12 +357,12 @@ function productCard(p, variantCount = 1, featured = false) {
     <div class="product-card" data-cat="${p.category}">
       <a href="/product/${p.slug}.html" class="product-img-link">
         <div class="product-img">
-          <img src="${p.image}" alt="${p.name}" width="800" height="800" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <img src="${p.image}" alt="${escapeProductText(p.name)}" width="800" height="800" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
           <div class="placeholder" style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:48px;color:var(--primary-light);opacity:0.3;">📦</div>
         </div>
       </a>
       <div class="product-info">
-        <a href="/product/${p.slug}.html" class="product-name-link"><h3>${p.name}</h3></a>
+        <a href="/product/${p.slug}.html" class="product-name-link"><h3>${escapeProductText(p.name)}</h3></a>
         <div class="product-meta">${formatSize(p.size)}</div>
         <div class="product-meta">${catName}</div>
         ${featured ? '<div class="product-programs"><span>Wholesale</span><span>Private Label</span></div>' : ''}
@@ -398,30 +402,28 @@ function renderFeatured(containerId, count = 8) {
     .join('');
 }
 
-// All products on products page (each product shown individually)
-function renderProducts(containerId, groupId = 'all', subcategoryId = null, filterColor = null, legacyCategory = null, sortBy = 'featured', tertiaryId = null) {
-  const el = document.getElementById(containerId);
-  if (!el || !products.length) return;
-  let list = products;
-  // Filter out dedicated accessories (only shown on their compatible cage's detail page)
-  list = list.filter(p => p.accessory_type !== 'dedicated');
-  const group = catalogGroup(groupId);
-  if (group.id !== 'all') list = list.filter(group.matches);
-  const subcategory = group.subcategories?.find(item => item.id === subcategoryId);
-  if (subcategory) list = list.filter(subcategory.matches);
-  const tertiary = subcategory?.subcategories?.find(item => item.id === tertiaryId);
-  if (tertiary) list = list.filter(tertiary.matches);
-  if (legacyCategory) list = list.filter(p => p.category === legacyCategory);
-  if (filterColor) {
-    list = list.filter(p => p.colors && p.colors.some(c => c.toLowerCase() === filterColor.toLowerCase()));
+// Keep the grid, visible count and ItemList in the same filtered and sorted order.
+function renderCatalog(list, displayTitle) {
+  const grid = document.getElementById('all-products');
+  grid.innerHTML = list.length
+    ? list.map(p => productCard(p, 0)).join('')
+    : '<p style="text-align:center;grid-column:1/-1;padding:40px;color:var(--text-light)">No products found.</p>';
+  const count = `${list.length} product${list.length === 1 ? '' : 's'}`;
+  const title = document.getElementById('catalog-page-title');
+  title.innerHTML = `${escapeProductText(displayTitle)} <span>— <span id="catalog-count">${count}</span></span>`;
+  const summary = document.getElementById('catalog-summary');
+  if (summary) summary.textContent = `${displayTitle} — ${count}`;
+
+  const schema = document.getElementById('catalog-schema');
+  if (schema) {
+    const page = JSON.parse(schema.textContent);
+    page.mainEntity.numberOfItems = list.length;
+    page.mainEntity.itemListElement = list.map((p, i) => ({
+      '@type': 'ListItem', position: i + 1, name: p.name,
+      url: new URL(`/product/${p.slug}.html`, page.url).href,
+    }));
+    schema.textContent = JSON.stringify(page).replaceAll('<', '\\u003c');
   }
-  if (sortBy === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-  if (list.length === 0) {
-    el.innerHTML = '<p style="text-align:center;grid-column:1/-1;padding:40px;color:var(--text-light)">No products found.</p>';
-    return;
-  }
-  // Show each product individually (no series grouping)
-  el.innerHTML = list.map(p => productCard(p, 0)).join('');
 }
 
 // Only product.html?slug=… uses this fallback. Canonical pages already contain
@@ -839,20 +841,18 @@ function renderCompatibleAccessories(product) {
 // Two-level catalog filters: pet type first, product type second, optional color in a compact panel.
 function setupFilters() {
   const primaryBar = document.getElementById('primary-filter-bar');
-  if (!primaryBar) return;
+  // Leave pre-rendered cards and their count intact if data loading fails.
+  if (!primaryBar || !products.length) return;
   const secondaryGroup = document.getElementById('secondary-filter-group');
   const secondaryBar = document.getElementById('secondary-filter-bar');
   const secondarySelect = document.getElementById('catalog-secondary-select');
   const colorBar = document.getElementById('color-filter-bar');
-  const summary = document.getElementById('catalog-summary');
   const filterToggle = document.getElementById('filter-toggle');
   const filterPanel = document.getElementById('filter-panel');
   const filterClear = document.getElementById('filter-clear');
   const filterCount = document.getElementById('active-filter-count');
   const filterToggleLabel = document.getElementById('filter-toggle-label');
   const sidebarOptions = document.getElementById('catalog-sidebar-options');
-  const catalogCount = document.getElementById('catalog-count');
-  const catalogPageTitle = document.getElementById('catalog-page-title');
   const sortSelect = document.getElementById('catalog-sort-select');
   const params = new URLSearchParams(window.location.search);
   const legacy = LEGACY_CATEGORY_TO_CATALOG[params.get('cat')];
@@ -863,8 +863,8 @@ function setupFilters() {
   let legacyCategory = LEGACY_PRESERVED_CATEGORIES.has(params.get('cat')) ? params.get('cat') : null;
   let sortBy = sortSelect?.value || 'featured';
 
-  const visibleProducts = () => {
-    let list = products.filter(p => p.accessory_type !== 'dedicated');
+  const categoryProducts = () => {
+    let list = products.filter(isCatalogProduct);
     const group = catalogGroup(activeGroup);
     if (group.id !== 'all') list = list.filter(group.matches);
     const subcategory = group.subcategories?.find(item => item.id === activeSubcategory);
@@ -872,7 +872,6 @@ function setupFilters() {
     const tertiary = subcategory?.subcategories?.find(item => item.id === activeTertiary);
     if (tertiary) list = list.filter(tertiary.matches);
     if (legacyCategory) list = list.filter(p => p.category === legacyCategory);
-    if (activeColor) list = list.filter(p => p.colors?.some(color => color.toLowerCase() === activeColor.toLowerCase()));
     return list;
   };
 
@@ -957,13 +956,7 @@ function setupFilters() {
     };
   };
 
-  const renderColors = () => {
-    const group = catalogGroup(activeGroup);
-    const subcategory = group.subcategories?.find(item => item.id === activeSubcategory);
-    let candidates = products.filter(p => p.accessory_type !== 'dedicated' && (group.id === 'all' || group.matches(p)) && (!subcategory || subcategory.matches(p)));
-    const tertiary = subcategory?.subcategories?.find(item => item.id === activeTertiary);
-    if (tertiary) candidates = candidates.filter(tertiary.matches);
-    if (legacyCategory) candidates = candidates.filter(p => p.category === legacyCategory);
+  const renderColors = candidates => {
     const colors = [...new Set(candidates.flatMap(p => p.colors || []))];
     colorBar.innerHTML = colors.map(color => {
       const colorValue = COLOR_MAP[color] || '#ccc';
@@ -977,17 +970,17 @@ function setupFilters() {
   };
 
   const render = () => {
-    const list = visibleProducts();
+    const candidates = categoryProducts();
+    let list = candidates;
+    if (activeColor) list = list.filter(p => p.colors?.some(color => color.toLowerCase() === activeColor.toLowerCase()));
+    if (sortBy === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     const group = catalogGroup(activeGroup);
     const subcategory = group.subcategories?.find(item => item.id === activeSubcategory);
     renderControls();
-    renderColors();
-    renderProducts('all-products', activeGroup, activeSubcategory, activeColor, legacyCategory, sortBy, activeTertiary);
+    renderColors(candidates);
     const tertiary = subcategory?.subcategories?.find(item => item.id === activeTertiary);
     const displayTitle = tertiary?.label || subcategory?.label || (group.id !== 'all' ? group.label : 'All products');
-    if (summary) summary.textContent = `${displayTitle} — ${list.length} product${list.length === 1 ? '' : 's'}`;
-    if (catalogCount) catalogCount.textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
-    if (catalogPageTitle) catalogPageTitle.innerHTML = `${displayTitle} <span>— <span id="catalog-count">${list.length} product${list.length === 1 ? '' : 's'}</span></span>`;
+    renderCatalog(list, displayTitle);
     filterClear.hidden = !activeColor;
     filterCount.hidden = !activeColor;
     filterCount.textContent = activeColor ? '×' : '';
@@ -1008,6 +1001,7 @@ function setupFilters() {
   filterClear.addEventListener('click', () => { activeColor = null; render(); });
   if (sortSelect) sortSelect.addEventListener('change', () => { sortBy = sortSelect.value; render(); });
   render();
+  document.querySelectorAll('[data-catalog-controls]').forEach(el => { el.hidden = false; });
 }
 
 // Contact form — prefill product if coming from product page
