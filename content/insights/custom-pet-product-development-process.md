@@ -6,7 +6,7 @@
   "summary": "KANAPET needs customer-supplied 3D drawings or a physical sample sent to our company to assess a custom pet product; an idea alone is insufficient for evaluation or quotation. We review the available drawings and samples, provide an initial quotation, and then proceed with detailed structural analysis and optimization if the customer accepts it. After 3D sample approval, the project moves through mold making, mold trials, mass production, assembly, packaging and shipment according to the customer's requirements.",
   "category": "OEM / ODM",
   "datePublished": "2026-08-01",
-  "dateModified": "2026-10-09",
+  "dateModified": "2026-12-25",
   "coverImage": "/images/insights/custom-pet-product-injection-mold.webp",
   "coverAlt": "Metal injection mold with machined cavities on a factory workshop floor",
   "featured": true,
@@ -36,6 +36,8 @@ Provide 3D drawings or send a physical sample to KANAPET. These materials allow 
 - 3D drawings with a physical sample: the preferred starting point for assessment.
 - 3D drawings alone: acceptable when a physical sample is not available.
 - A physical sample alone: can be assessed, but the initial estimate is less precise without drawings.
+
+Before contacting us, use our [custom pet product quotation checklist](/insights/custom-pet-product-quotation-checklist/) to organize your reference version, colors, labels, cartons and assembly requirements.
 
 For the scope of our manufacturing services, visit our [OEM / ODM page](/oem-odm.html). You can also browse our [existing pet products](/products.html) when considering the type of product you want to develop.
 

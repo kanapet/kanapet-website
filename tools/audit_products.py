@@ -362,7 +362,16 @@ class Audit:
             actual, line = specs.get('MOQ', ('', None))
             self.moq(actual, moq, path, 'PAGE_MOQ', line)
             match = re.search(r'MOQ from (.*?)\.(?:\s|$)', description)
-            if match:
+            expected_note = {
+                ('bird-seed-huller', 'Contact us'): 'Contact us for the minimum order quantity.',
+                ('hamster-wheel-adapter', 'Selected with cage order'): 'Select this set with your cage order.',
+                ('hamster-70-bottom-mesh', 'Selected with cage order'): 'Select the grille with your cage order.',
+                ('hamster-universal-wheel', 'No fixed MOQ; selected with cage order'): 'No fixed MOQ. Select this set with your cage order.',
+            }.get((p['slug'], moq))
+            if expected_note:
+                if not description.endswith(expected_note) or match:
+                    self.issue('SEO_MOQ', path, 'accessory order terms mismatch')
+            elif match:
                 self.moq(match.group(1), moq, path, 'SEO_MOQ')
             else:
                 self.issue('SEO_MOQ', path, 'meta description lacks the current template MOQ statement')

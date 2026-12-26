@@ -6,6 +6,7 @@
   "summary": "A useful custom pet product inquiry starts with 3D drawings or a physical sample. This checklist helps buyers organize the product reference, colors, labels, cartons and assembly requirements before contacting KANAPET, and understand which details still need review before production.",
   "category": "OEM / ODM",
   "datePublished": "2026-11-04",
+  "dateModified": "2026-12-25",
   "coverImage": "/images/insights/custom-pet-product-quotation-checklist-v1.jpg",
   "coverAlt": "Editorial illustration of concept drawings, color swatches, a caliper and a quotation checklist",
   "featured": false,
@@ -31,6 +32,10 @@
     {
       "question": "Should packaging requirements be included in the inquiry?",
       "answer": "Yes. Share the colors, labels, cartons, assembly and packing requirements you want reviewed. Clearly mark artwork or packing decisions that are still provisional."
+    },
+    {
+      "question": "Does accepting the initial quotation approve the product for mass production?",
+      "answer": "No. Acceptance of the initial quotation is followed by detailed structural review and any necessary optimization. The 3D sample must be confirmed before mold making, and mold trial samples must be confirmed before mass production."
     }
   ]
 }
@@ -101,5 +106,32 @@ Before you contact us, check that your inquiry identifies the following:
 - The colors, labels and carton requirements.
 - The intended assembly and packing arrangement.
 - Any supporting artwork, with its draft or confirmed status clearly marked.
+
+## Copy this custom product inquiry template
+
+Use the outline below to organize your project. Mark undecided items as “to be confirmed.” The outline accompanies your 3D drawings or physical sample; it does not replace them.
+
+**Subject: Custom pet product inquiry — [project name and reference version]**
+
+Hello KANAPET team,
+
+We would like you to assess the following custom pet product:
+
+- Product or project name: [name]
+- Reference for assessment: [3D drawing file and revision, physical sample reference, or both]
+- Current version: [identify the version to review and separate any older references]
+- Requested changes: [list the parts or details to be changed]
+- Product colors: [parts and colors to review]
+- Labels: [content, artwork and placement]
+- Cartons and packing: [carton requirements and packing arrangement]
+- Assembly requirements: [parts to assemble and parts to pack separately]
+- Open decisions: [items still to be confirmed]
+
+Please let us know what additional information is needed for the assessment and initial quotation. We can coordinate the drawing transfer or physical sample delivery through the agreed communication channel.
+
+Thank you,
+[Name and company]
+
+For an existing catalog item, start with the [product model](/products.html) and describe the changes you want assessed. If you are developing a new product and only have an idea, prepare the 3D drawings with a product designer or design team before requesting an assessment.
 
 Send the drawings through the agreed communication channel or [contact KANAPET](/contact.html) to arrange delivery of a physical sample. Starting with a clear product reference and an organized requirement list gives both sides a concrete basis for the assessment.

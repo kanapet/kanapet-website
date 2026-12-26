@@ -134,7 +134,16 @@ def rewrite_legacy_asset_references(source):
     return source
 
 
+ACCESSORY_SNIPPETS = {'bird-seed-huller': ('Contact us', 'Source the Bird Seed Husk Separator from KANAPET in orange and white. Made from ABS and PET. Contact us for the minimum order quantity.'),
+    'hamster-wheel-adapter': ('Selected with cage order', 'Hamster Cage Caster Adapter Set for 62 and 75 hamster cages. Four ABS adapters. {size}. Select this set with your cage order.'),
+    'hamster-70-bottom-mesh': ('Selected with cage order', 'The Bottom Grille for 70 Folding Cage is a separate powder-coated wire accessory. Select the grille with your cage order.'),
+    'hamster-universal-wheel': ('No fixed MOQ; selected with cage order', 'The Universal Wheel (4pcs) set includes two locking and two non-locking casters. {size}. No fixed MOQ. Select this set with your cage order.')}
+
+
 def meta_description(product, category):
+    snippet = ACCESSORY_SNIPPETS.get(product["slug"])
+    if snippet and product.get("moq") == snippet[0]:
+        return snippet[1].format(size=format_size(product.get("size")))
     if product['slug'] == 'hamster-43-cage':
         size = format_size(product.get('size')).split(' (')[0]
         return f"43 Transparent Hamster Cage wholesale: {size}. PET enclosure; opening or non-opening version. MOQ from {format_moq(product.get('moq'))}. Request a quote."

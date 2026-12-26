@@ -293,7 +293,8 @@ const CATALOG_GROUPS = [
       { id: 'stands', label: 'Cage Stands', matches: p => BIRD_STAND_IDS.has(p.id) },
       { id: 'smart-products', label: 'Smart Bird Products', matches: p => p.category === 'smart-pet-products' },
       { id: 'accessories', label: 'Accessories', matches: p => p.category === 'bird-accessories', subcategories: [
-        { id: 'feeding', label: 'Feeders & Water Bottles', matches: p => ['bird-feeder-cup-no1','bird-feeder-cup-no3-white','bird-feeder-cup-no3-transparent-hook','bird-feeder-cup-no4','bird-feeder-cup-no10','bird-feeding-cup-spring-door','bird-feeder-cup-anti-spill','bird-no-mess-parrot-feeder','bird-130ml-kettle','bird-200ml-kettle','travel-feeding-set','bird-seed-huller'].includes(p.id) },
+        { id: 'feeding', label: 'Feeders & Water Bottles', matches: p => ['bird-feeder-cup-no1','bird-feeder-cup-no3-white','bird-feeder-cup-no3-transparent-hook','bird-feeder-cup-no4','bird-feeder-cup-no10','bird-feeding-cup-spring-door','bird-feeder-cup-anti-spill','bird-no-mess-parrot-feeder','bird-130ml-kettle','bird-200ml-kettle','travel-feeding-set'].includes(p.id) },
+        { id: 'seed-blowers', label: 'Seed Blowers', matches: p => p.id === 'bird-seed-huller' },
         { id: 'care', label: 'Bird Baths & Care', matches: p => ['bird-bathroom-small','bird-space-bathroom-regular','bird-space-bathroom-grate'].includes(p.id) },
         { id: 'breeding', label: 'Nests & Breeding Boxes', matches: p => ['bird-parrot-nest','bird-parrot-nest-small','bird-parrot-nest-large','bird-breeding-box'].includes(p.id) },
         { id: 'enrichment', label: 'Toys & Perches', matches: p => ['bird-windmill-toy','bird-perch-stick'].includes(p.id) },
