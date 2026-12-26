@@ -260,5 +260,139 @@ class ProductAuditTests(unittest.TestCase):
         self.assertEqual(doc.find('h1')[0].text(), 'A & B')
 
 
+class ComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.public = Path(__file__).resolve().parents[1] / 'public'
+        self.catalog = json.loads((self.public / 'data/products.json').read_text())
+        self.categories = json.loads((self.public / 'data/categories.json').read_text())
+        self.categories['_products'] = self.catalog
+
+    def test_rebuilds_truncated_configuration_instead_of_patching_remaining_row(self):
+        import re
+        from sync_product_output import sync_page
+
+        product = next(p for p in self.catalog if p['slug'] == 'bird-650-pet-door')
+        template = (self.public / 'product/bird-650-pet-door.html').read_text()
+        # One stale row in the old wrapper, with no row for the page itself.
+        damaged = '''<div style="margin:20px 0;">
+        <h3>Available Configurations (2 options)</h3>
+        <div style="overflow-x:auto;">
+          <table class="spec-table" style="font-size:13px;">
+            <tr><th>Model</th><th>Size</th><th>MOQ</th><th></th></tr>
+            <tr style=""><td>Old name</td><td>?</td><td>?</td>
+              <td><a href="/product/bird-650-glass-door.html">View</a></td></tr>
+          </table>
+        </div>
+      </div>'''
+        pattern = (r'<section id="product-comparison".*?</section>|'
+                   r'<div style="margin:20px 0;">\s*<h3[^>]*>Available Configurations.*?</table>\s*</div>\s*</div>')
+        source, count = re.subn(pattern, damaged, template, flags=re.S)
+        self.assertEqual(count, 1)
+        result = sync_page(source, product, self.categories)
+        tables = Document(result).root.find('table')
+        self.assertEqual(len(tables), 2)
+        rows = [row for row in tables[1].find('tr') if row.find('td')]
+        self.assertEqual(len(rows), 2, 'Missing current model was not rebuilt')
+        self.assertEqual(len(tables[1].find(**{'aria-current':'page'})), 1)
+        self.assertEqual([a.attrs['href'] for a in tables[1].find('a')], ['/product/bird-650-glass-door.html'])
+        self.assertIn(product['name'], tables[1].text())
+        self.assertNotIn('Old name', result)
+        self.assertEqual(result, sync_page(result, product, self.categories))
+        self.assertEqual(result, sync_page(source.replace(damaged, ''), product, self.categories))
+
+    def test_groups_are_explicit_ordered_and_unambiguous(self):
+        from sync_product_output import COMPARISON_BY_SLUG, comparison_groups
+
+        sample = {'title': 'Compare', 'unit': 'models', 'slugs': ['b', 'a', 'b']}
+        group, = comparison_groups([sample])
+        self.assertEqual(group['slugs'], ['b', 'a'])
+        self.assertEqual(group['title'], 'Compare (2 models)')
+        for invalid in ([sample, sample], [dict(sample, slugs=['a', 'a'])],
+                        [dict(sample, browse='/products.html')], [dict(sample, slugs=[])]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                comparison_groups(invalid)
+        for expected in [
+            ['bird-490-iron-wire-single', 'bird-490-iron-wire-upgraded'],
+            ['bird-490-transparent-door-single', 'bird-490-transparent-door-splash'],
+            ['bird-490-double-transparent-door', 'bird-490-double-splash-proof'],
+            ['bird-490-triple-standard', 'bird-490-triple-splash-proof'],
+            ['bird-650-pet-door', 'bird-650-glass-door'],
+            ['bird-travel-23', 'bird-travel-26', 'bird-travel-30', 'bird-travel-42'],
+            ['bird-parrot-nest', 'bird-parrot-nest-large'],
+        ]:
+            for slug in expected:
+                self.assertEqual(COMPARISON_BY_SLUG[slug]['slugs'], expected)
+        cups = COMPARISON_BY_SLUG['bird-feeder-cup-no1']
+        self.assertEqual(set(cups['slugs']), {p['slug'] for p in self.catalog if p['name'].startswith('Bird Feeding Cup')})
+        self.assertNotIn('Configurations', cups['title'])
+        self.assertNotIn('hamster-wheel-adapter', COMPARISON_BY_SLUG)
+        self.assertEqual(COMPARISON_BY_SLUG['bird-no-mess-parrot-feeder']['browse'], '/bird-supplies.html')
+
+    def test_configuration_rows_escape_values_and_keep_moq_conditions(self):
+        from sync_product_output import comparison_html
+
+        products = {'a': dict(name='Small & <Clear>', moq='100 sets', size=''),
+                    'b': dict(name='"Large"', moq='50 pcs per color', size={'w': 15, 'd': 18, 'h': 16})}
+        group = dict(title='Models (2 options)', slugs=['a', 'b'], note='Fit & dimensions')
+        html = comparison_html(group, 'a', products)
+        self.assertIn('Small &amp; &lt;Clear&gt;', html)
+        self.assertIn('Fit &amp; dimensions', html)
+        self.assertIn('Ask for size', html)
+        self.assertIn('100 sets</td>', html)
+        self.assertIn('50 pcs per color</td>', html)
+        self.assertIn('15 × 18 × 16 cm', html)
+        self.assertNotIn('sets pcs', html)
+
+    def test_unrelated_tables_and_ambiguous_markup(self):
+        from sync_product_output import sync_comparison
+
+        original = '<table><tr><td>Unrelated</td></tr></table><div class="inquiry-box"></div>'
+        self.assertEqual(sync_comparison(original, 'unspecified', {}), original)
+        stale = '<section id="product-comparison"></section>'
+        with self.assertRaises(ValueError):
+            sync_comparison(stale + original, 'unspecified', {})
+        with self.assertRaises(ValueError):
+            sync_comparison(stale + stale + original, 'bird-650-pet-door', {})
+        with self.assertRaises(ValueError):
+            sync_comparison('<h3>Available Configurations</h3>' + original, 'bird-650-pet-door', {})
+
+    def test_built_comparisons_match_the_catalog_and_link_both_ways(self):
+        from sync_product_output import COMPARISON_BY_SLUG, COMPARISONS, format_moq, format_size
+
+        by_slug = {p['slug']: p for p in self.catalog}
+        self.assertLessEqual(COMPARISON_BY_SLUG.keys(), by_slug.keys())
+        legacy = Document((self.public / 'product.html').read_text()).root
+        data, = legacy.find('script', id='product-comparison-groups')
+        self.assertEqual(json.loads(data.text()), COMPARISONS)
+        for slug in by_slug:
+            with self.subTest(slug=slug):
+                doc = Document((self.public / f'product/{slug}.html').read_text()).root
+                sections = doc.find('section', id='product-comparison')
+                group = COMPARISON_BY_SLUG.get(slug)
+                self.assertEqual(len(sections), int(bool(group)))
+                if not group:
+                    continue
+                section, = sections
+                if 'browse' in group:
+                    self.assertFalse(section.find('table'))
+                    self.assertEqual([a.attrs['href'] for a in section.find('a')], [group['browse']])
+                    continue
+                self.assertEqual(section.find('h3')[0].text(), group['title'])
+                table, = section.find('table')
+                rows = table.find('tbody')[0].find('tr')
+                self.assertEqual([r.attrs['data-product'] for r in rows], group['slugs'])
+                self.assertIn(f'({len(rows)} ', group['title'])
+                self.assertEqual(len(table.find(**{'aria-current': 'page'})), 1)
+                for row, target in zip(rows, group['slugs']):
+                    product = by_slug[target]
+                    self.assertIn(product['name'], row.find('th')[0].text())
+                    self.assertEqual(bool(row.find(**{'aria-current': 'page'})), target == slug)
+                    self.assertEqual([a.attrs['href'] for a in row.find('a')],
+                                     [] if target == slug else [f'/product/{target}.html'])
+                    size, moq = row.find('td')
+                    self.assertEqual(size.text(), format_size(product.get('size')) or 'Ask for size')
+                    self.assertEqual(moq.text(), format_moq(product.get('moq')) or 'Contact for order-specific MOQ')
+
+
 if __name__ == '__main__':
     unittest.main()

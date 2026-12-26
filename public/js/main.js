@@ -99,9 +99,10 @@ function selectProductImageVariant(productId, change) {
   detail.dispatchEvent(new CustomEvent('kanapet:variant-image', {detail:{variant, selection, label}}));
 }
 
+const escapeProductText = value => String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
 function renderProductImageOptions(product) {
   if (!product.image_variants?.length) return '';
-  const escape = value => String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const initial = product.image_variants.find(v => v.id === product.default_image_variant) || product.image_variants[0];
   const groups = [
     ['material','Material',(product.material_options || []).map(v=>v.name)],
@@ -111,8 +112,8 @@ function renderProductImageOptions(product) {
   return '<div id="product-image-options">' + groups.filter(([, , values])=>values.length>1).map(([key,title,values])=>
     `<div class="variant-option-group" role="group" aria-label="${title}"><h3>${title}</h3><div class="variant-options">${values.map(value=>{
       const selected = initial[key]===value;
-      const onclick = escape(`selectProductImageVariant(${JSON.stringify(product.id)}, ${JSON.stringify({[key]:value})})`);
-      return `<button type="button" class="variant-option ${selected?'active':''}" data-variant-dimension="${key}" data-variant-value="${escape(value)}" aria-pressed="${selected}" onclick="${onclick}">${key==='color'?`<span class="variant-color-dot" style="background:${COLOR_MAP[value] || '#fff'}"></span>`:''}${escape(value)}</button>`;
+      const onclick = escapeProductText(`selectProductImageVariant(${JSON.stringify(product.id)}, ${JSON.stringify({[key]:value})})`);
+      return `<button type="button" class="variant-option ${selected?'active':''}" data-variant-dimension="${key}" data-variant-value="${escapeProductText(value)}" aria-pressed="${selected}" onclick="${onclick}">${key==='color'?`<span class="variant-color-dot" style="background:${COLOR_MAP[value] || '#fff'}"></span>`:''}${escapeProductText(value)}</button>`;
     }).join('')}</div></div>`).join('') + '<p id="variant-photo-status" role="status" aria-live="polite"></p></div>';
 }
 
@@ -423,6 +424,39 @@ function renderProducts(containerId, groupId = 'all', subcategoryId = null, filt
   el.innerHTML = list.map(p => productCard(p, 0)).join('');
 }
 
+// Only product.html?slug=… uses this fallback. Canonical pages already contain
+// the complete, crawlable comparison. Do not infer relationships from series.
+function renderProductComparison(product) {
+  const data = document.getElementById('product-comparison-groups');
+  if (!data) return '';
+  const group = JSON.parse(data.textContent).find(item => item.slugs.includes(product.slug));
+  if (!group) return '';
+  const start = '<section id="product-comparison" class="product-comparison">';
+  const title = escapeProductText(group.title);
+  if (group.browse) {
+    return start + '<a href="' + escapeProductText(group.browse) + '">' + title + '</a></section>';
+  }
+  const items = group.slugs.map(slug => products.find(p => p.slug === slug));
+  if (items.some(item => !item)) return '';
+  const rows = items.map(item => {
+    const slug = escapeProductText(item.slug);
+    const name = escapeProductText(item.name);
+    const model = item.slug === product.slug
+      ? name + ' <span class="comparison-current" aria-current="page">Current</span>'
+      : '<a href="/product/' + slug + '.html">' + name + '</a>';
+    const size = escapeProductText(formatSize(item.size) || 'Ask for size')
+      .replace(/ (\([^()]+ in\))$/, ' <span class="comparison-inches">$1</span>');
+    const moq = escapeProductText(formatMoq(item.moq) || 'Contact for order-specific MOQ');
+    return '<tr data-product="' + slug + '"><th scope="row">' + model + '</th>' +
+      '<td data-label="Size">' + size + '</td><td data-label="MOQ">' + moq + '</td></tr>';
+  });
+  return start + '<h3 id="comparison-title">' + title + '</h3>' +
+    (group.note ? '<p>' + escapeProductText(group.note) + '</p>' : '') +
+    '<table class="comparison-table" aria-labelledby="comparison-title"><thead><tr>' +
+    '<th scope="col">Model</th><th scope="col">Size</th><th scope="col">MOQ</th></tr></thead>' +
+    '<tbody>' + rows.join('') + '</tbody></table></section>';
+}
+
 // Product detail page
 function renderProductDetail() {
   const params = new URLSearchParams(window.location.search);
@@ -430,6 +464,7 @@ function renderProductDetail() {
   if (!slug) return;
   const p = products.find(x => x.slug === slug);
   const el = document.getElementById('product-detail');
+  if (el?.dataset?.prerendered === '1') return;
   if (!el || !p) {
     if (el) el.innerHTML = '<p style="text-align:center;padding:60px;">Product not found. <a href="products.html">Back to products</a></p>';
     return;
@@ -577,30 +612,6 @@ function renderProductDetail() {
   specs.push(['MOQ', formatMoq(p.moq) || 'Contact for order-specific MOQ']);
   if (p.notes) specs.push(['Notes', p.notes]);
 
-  // Find all variants in same series
-  const variants = products.filter(x => x.series === p.series);
-  let variantsTable = '';
-  if (variants.length > 1) {
-    variantsTable = `
-      <div style="margin:20px 0;">
-        <h3 style="font-size:16px;margin-bottom:12px;color:var(--text);">Available Configurations (${variants.length} options)</h3>
-        <div style="overflow-x:auto;">
-          <table class="spec-table" style="font-size:13px;">
-            <tr><th>Model</th><th>Size</th><th>MOQ</th><th></th></tr>
-            ${variants.map(v => `
-              <tr style="${v.id === p.id ? 'background:var(--bg-soft);font-weight:600;' : ''}">
-                <td>${v.name}</td>
-                <td>${formatSize(v.size) || '-'}</td>
-                <td>${formatMoq(v.moq) || 'Contact'}</td>
-                <td><a href="/product/${v.slug}.html" style="color:var(--primary);font-size:12px;white-space:nowrap;">${v.id === p.id ? 'Current' : 'View'}</a></td>
-              </tr>
-            `).join('')}
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
   // Build gallery images (main image + gallery array)
   // If product has color_images or material_options, use first option image as default main image
   let defaultMainImage = p.image;
@@ -659,7 +670,7 @@ function renderProductDetail() {
         ${specs.map(([k,v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}
       </table>
       ${descriptionHTML}
-      ${variantsTable}
+      ${renderProductComparison(p)}
       <div class="inquiry-box">
         <h3>Interested in this product?</h3>
         <p>Send us your quantity and requirements — we'll reply within one business day with a wholesale quote.</p>

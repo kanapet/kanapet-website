@@ -314,6 +314,90 @@ def image_variant_controls(product):
         sections.append('<div class="variant-option-group" role="group" aria-label="' + title + '"><h3>' + title + '</h3><div class="variant-options">' + ''.join(buttons) + '</div></div>')
     return '<div id="product-image-options">' + ''.join(sections) + '<p id="variant-photo-status" role="status" aria-live="polite"></p></div>'
 
+def comparison_groups(entries):
+    """Ordered navigation only. Series, categories and compatibility are separate facts."""
+    groups = []
+    seen = set()
+    for entry in entries:
+        slugs = list(dict.fromkeys(entry["slugs"]))
+        if not slugs or seen.intersection(slugs):
+            raise ValueError(f"Empty or overlapping product comparison: {slugs}")
+        seen.update(slugs)
+        if "browse" in entry:
+            if len(slugs) != 1 or not re.fullmatch(r"/[a-z0-9-]+\.html", entry["browse"]):
+                raise ValueError(f"Expected a single product and a local catalog link: {slugs}")
+            groups.append({**entry, "slugs": slugs})
+            continue
+        if len(slugs) < 2 or entry["unit"] not in ("options", "models", "items", "parts"):
+            raise ValueError(f"Invalid product comparison: {slugs}")
+        title = f'{entry["title"]} ({len(slugs)} {entry["unit"]})'
+        groups.append({"title": title, "slugs": slugs, "note": entry.get("note", "")})
+    return groups
+
+
+COMPARISONS = comparison_groups(json.loads(
+    (ROOT / "content/product-comparisons.json").read_text(encoding="utf-8")
+))
+COMPARISON_BY_SLUG = {slug: group for group in COMPARISONS for slug in group["slugs"]}
+
+
+def comparison_html(group, current, by_slug):
+    title = text(group["title"])
+    if "browse" in group:
+        return (f'<section id="product-comparison" class="product-comparison">'
+                f'<a href="{text(group["browse"])}">{title}</a></section>')
+    rows = []
+    for slug in group["slugs"]:
+        item = by_slug[slug]
+        name = text(item["name"])
+        if slug == current:
+            name += ' <span class="comparison-current" aria-current="page">Current</span>'
+        else:
+            name = f'<a href="/product/{text(slug)}.html">{name}</a>'
+        size = text(format_size(item.get("size")) or "Ask for size")
+        size = re.sub(r" (\([^()]+ in\))$", r' <span class="comparison-inches">\1</span>', size)
+        moq = text(format_moq(item.get("moq")) or "Contact for order-specific MOQ")
+        rows.append(f'            <tr data-product="{text(slug)}"><th scope="row">{name}</th>'
+                    f'<td data-label="Size">{size}</td><td data-label="MOQ">{moq}</td></tr>')
+    note = f'<p>{text(group["note"])}</p>' if group["note"] else ""
+    return "\n".join([
+        '<section id="product-comparison" class="product-comparison">',
+        f'        <h3 id="comparison-title">{title}</h3>{note}',
+        '        <table class="comparison-table" aria-labelledby="comparison-title">',
+        '          <thead><tr><th scope="col">Model</th><th scope="col">Size</th>'
+        '<th scope="col">MOQ</th></tr></thead>',
+        '          <tbody>', *rows, '          </tbody>',
+        '        </table>',
+        '      </section>',
+    ])
+
+
+# Only migrate the old comparison wrapper. Never match across a table boundary.
+COMPARISON_BLOCK = re.compile(
+    r'<section id="product-comparison"[^>]*>.*?</section>|'
+    r'<div[^>]*>\s*<h3[^>]*>Available Configurations[^<]*</h3>\s*'
+    r'<div[^>]*>\s*<table\b[^>]*>(?:(?!</table>).)*</table>\s*</div>\s*</div>',
+    re.S,
+)
+
+
+def sync_comparison(source, slug, by_slug):
+    group = COMPARISON_BY_SLUG.get(slug)
+    matches = list(COMPARISON_BLOCK.finditer(source))
+    if len(matches) > 1 or (matches and not group):
+        raise ValueError(f"{slug}: ambiguous comparison block or missing group")
+    if not matches and ('Available Configurations' in source or 'id="product-comparison"' in source):
+        raise ValueError(f"{slug}: unrecognized comparison markup")
+    if not group:
+        return source
+    block = comparison_html(group, slug, by_slug)
+    if matches:
+        match = matches[0]
+        return source[:match.start()] + block + source[match.end():]
+    return replace_once(source, r'\s*(<div class="inquiry-box">)',
+                        lambda m: "\n      " + block + "\n      " + m[1], slug + " comparison")
+
+
 def sync_page(source, product, categories):
     category = categories[product["category"]]["name"]
     slug = product["slug"]
@@ -488,18 +572,6 @@ def sync_page(source, product, categories):
         )
 
     for variant in categories["_products"]:
-        pattern = r'<tr style="[^"]*">(?:(?!</tr>).)*href="/product/' + re.escape(variant['slug']) + r'\.html"(?:(?!</tr>).)*</tr>'
-        def refresh_variant(match):
-            row = match.group()
-            cells = list(re.finditer(r'<td>.*?</td>', row, re.DOTALL))
-            values = [text(variant['name']), text(format_size(variant.get('size'))), text(format_moq(variant.get('moq')) or 'Contact')]
-            if len(cells) != 4:
-                return row
-            for cell, value in reversed(list(zip(cells[:3], values))):
-                row = row[:cell.start()] + '<td>' + value + '</td>' + row[cell.end():]
-            return row
-        source = re.sub(pattern, refresh_variant, source, flags=re.DOTALL)
-
         # Related-product and accessory cards are prerendered into many pages.
         # Keep their image paths aligned when a product image is replaced or renamed.
         variant_name = re.escape(text(variant["name"]))
@@ -511,6 +583,8 @@ def sync_page(source, product, categories):
             source,
         )
     by_slug = {item['slug']: item for item in categories['_products']}
+    source = sync_comparison(source, slug, by_slug)
+
     def refresh_related_card(match):
         card = match.group()
         linked = re.search(r"/product/([^'\"]+)\.html", card)
@@ -614,6 +688,12 @@ def llms_catalog(products, categories):
 def build_outputs():
     products = json.loads((PUBLIC / "data/products.json").read_text(encoding="utf-8"))
     categories = json.loads((PUBLIC / "data/categories.json").read_text(encoding="utf-8"))
+    slugs = {p["slug"] for p in products}
+    if len(slugs) != len(products) or not COMPARISON_BY_SLUG.keys() <= slugs:
+        raise ValueError(f"Duplicate product or missing comparison targets: {sorted(COMPARISON_BY_SLUG.keys() - slugs)}")
+    for group in COMPARISONS:
+        if "browse" in group and not (PUBLIC / group["browse"].lstrip("/")).is_file():
+            raise ValueError(f"Missing catalog page: {group['browse']}")
     categories_for_pages = dict(categories)
     categories_for_pages["_products"] = products
     outputs = {}
@@ -623,6 +703,19 @@ def build_outputs():
         outputs[path] = rewrite_legacy_asset_references(
             rewrite_legacy_product_references(page, products)
         )
+
+    # The legacy local detail renderer needs the same display groups. Keep this
+    # small payload on product.html only, separate from the product data.
+    legacy_path = PUBLIC / "product.html"
+    legacy = legacy_path.read_text(encoding="utf-8")
+    payload = compact_json(COMPARISONS).replace("<", r"\u003c")
+    outputs[legacy_path] = replace_once(
+        legacy,
+        r'(?:<script type="application/json" id="product-comparison-groups">[^<]*</script>\s*)?'
+        r'(?=<script src="js/data\.js[?"])',
+        lambda m: '<script type="application/json" id="product-comparison-groups">' + payload + '</script>\n',
+        "legacy comparison groups",
+    )
 
     products_path = PUBLIC / "products.html"
     source = products_path.read_text(encoding="utf-8")

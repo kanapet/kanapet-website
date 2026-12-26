@@ -7,10 +7,11 @@ const source = readFileSync(new URL('../public/js/main.js', import.meta.url), 'u
 const catalog = JSON.parse(readFileSync(new URL('../public/data/products.json', import.meta.url), 'utf8'));
 const categories = JSON.parse(readFileSync(new URL('../public/data/categories.json', import.meta.url), 'utf8'));
 
-function render(product) {
+function render(product, items = [product], groupData = null) {
   const nodes = new Map([['product-detail', { innerHTML: '' }]]);
+  if (groupData) nodes.set('product-comparison-groups', { textContent: groupData });
   const context = vm.createContext({
-    URLSearchParams, console, fixture: product, fixtureCategories: categories,
+    URLSearchParams, console, items, fixtureCategories: categories,
     window: { location: { search: `?slug=${product.slug}`, origin: 'https://www.kanapet.com' } },
     document: {
       addEventListener() {},
@@ -21,7 +22,7 @@ function render(product) {
     }
   });
   vm.runInContext(source, context);
-  vm.runInContext('products = [fixture]; categories = fixtureCategories; renderProductDetail();', context);
+  vm.runInContext('products = items; categories = fixtureCategories; renderProductDetail();', context);
   return nodes;
 }
 
@@ -49,3 +50,17 @@ assert.ok(conflicting.get('product-detail').innerHTML.includes(
 const unknown = render({ ...cup, meas: '', carton_size: '' });
 assert.ok(!unknown.get('product-detail').innerHTML.includes('<th>Carton Size (W×D×H)</th>'));
 console.log('Product renderer regression checks passed');
+
+// Compare the real fallback's output with every static comparison, including
+// products with no series, a shared but misleading series, and ID/slug aliases.
+const legacyPage = readFileSync(new URL('../public/product.html', import.meta.url), 'utf8');
+const groupData = legacyPage.match(/<script [^>]*id="product-comparison-groups">([^<]*)<\/script>/)[1];
+const comparison = html => html.match(/<section id="product-comparison"[^>]*>[\s\S]*?<\/section>/g)
+  ?.map(block => block.replace(/>\s+</g, '><')) || [];
+for (const product of catalog) {
+  const page = readFileSync(new URL('../public/product/' + product.slug + '.html', import.meta.url), 'utf8');
+  const legacy = render(product, catalog, groupData).get('product-detail').innerHTML;
+  assert.deepEqual(comparison(legacy), comparison(page), product.slug);
+  assert.ok(!legacy.includes('class="spec-table" style="font-size:13px;"'), product.slug);
+}
+console.log('Static and legacy product comparisons agree for ' + catalog.length + ' pages');

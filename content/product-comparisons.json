@@ -1,0 +1,93 @@
+[
+  {
+    "title": "Compare travel cages", "unit": "models",
+    "slugs": ["bird-travel-23", "bird-travel-26", "bird-travel-30", "bird-travel-42"]
+  },
+  {
+    "title": "Available Configurations", "unit": "options",
+    "slugs": ["bird-650-pet-door", "bird-650-glass-door"]
+  },
+  {
+    "title": "Available Configurations", "unit": "options",
+    "slugs": ["bird-490-iron-wire-single", "bird-490-iron-wire-upgraded"]
+  },
+  {
+    "title": "Available Configurations", "unit": "options",
+    "slugs": ["bird-490-transparent-door-single", "bird-490-transparent-door-splash"]
+  },
+  {
+    "title": "Available Configurations", "unit": "options",
+    "slugs": ["bird-490-double-transparent-door", "bird-490-double-splash-proof"]
+  },
+  {
+    "title": "Available Configurations", "unit": "options",
+    "slugs": ["bird-490-triple-standard", "bird-490-triple-splash-proof"]
+  },
+  {
+    "title": "Compare cage stands", "unit": "models",
+    "note": "Confirm the stand fits your cage model before ordering.",
+    "slugs": ["bird-400-frame", "bird-470-frame", "bird-490-climbing-rack"]
+  },
+  {
+    "title": "Compare bird feeding cups", "unit": "items",
+    "note": "Check the mounting style, cage fit and full-carton quantity for each cup.",
+    "slugs": [
+      "bird-feeder-cup-no1", "bird-feeder-cup-no3-white", "bird-feeder-cup-no3-transparent-hook",
+      "bird-feeder-cup-no4", "bird-feeder-cup-no10", "bird-feeding-cup-spring-door", "bird-feeder-cup-anti-spill"
+    ]
+  },
+  {
+    "title": "Compare hanging bird baths", "unit": "items",
+    "note": "Confirm mounting requirements and cage compatibility for each item.",
+    "slugs": ["bird-space-bathroom-regular", "bird-space-bathroom-grate"]
+  },
+  {
+    "title": "Browse bird supplies", "browse": "/bird-supplies.html",
+    "slugs": ["bird-no-mess-parrot-feeder"]
+  },
+  {
+    "title": "Compare parrot nests", "unit": "models",
+    "slugs": ["bird-parrot-nest", "bird-parrot-nest-large"]
+  },
+  {
+    "title": "Compare feeder bottles", "unit": "models",
+    "slugs": ["bird-130ml-kettle", "bird-200ml-kettle"]
+  },
+  {
+    "title": "Compare transparent cages", "unit": "models",
+    "slugs": ["hamster-43-cage", "hamster-62-cage", "hamster-75-cage"]
+  },
+  {
+    "title": "Available Configurations", "unit": "options",
+    "slugs": ["hamster-70-folding-low", "hamster-70-folding-high"]
+  },
+  {
+    "title": "Compare tube components", "unit": "parts",
+    "note": "Check the diameter and connector type for each part before ordering.",
+    "slugs": [
+      "hamster-pipe-short", "hamster-pipe-long", "hamster-pipe-bent", "hamster-pipe-3way",
+      "hamster-pipe-joint", "hamster-tube-anti-chew-ring"
+    ]
+  },
+  {
+    "title": "Compare running wheels", "unit": "models",
+    "slugs": ["hamster-wheel-17cm", "hamster-wheel-21cm"]
+  },
+  {
+    "title": "Compare wheels with bases", "unit": "models",
+    "slugs": ["hamster-wheel-24cm", "hamster-wheel-27cm"]
+  },
+  {
+    "title": "Compare running balls", "unit": "models",
+    "slugs": ["hamster-ball-180", "hamster-ball-270"]
+  },
+  {
+    "title": "Compare hamster baths", "unit": "models",
+    "slugs": ["hamster-bathroom-18cm", "hamster-external-bathroom"]
+  },
+  {
+    "title": "Compare shelf and ladder sets", "unit": "items",
+    "note": "Match each set to the cage model shown.",
+    "slugs": ["hamster-shelf-43", "hamster-shelf-62", "hamster-shelf-75"]
+  }
+]
