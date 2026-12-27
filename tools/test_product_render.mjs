@@ -127,15 +127,64 @@ for (const slug of bathSlugs) {
   assert.ok(vm.runInContext("catalogGroup('bird').subcategories.find(s => s.id === 'baths').matches(bath)", sandbox));
   assert.ok(!vm.runInContext("catalogGroup('bird').subcategories.find(s => s.id === 'accessories').matches(bath)", sandbox));
 }
-for (const cage of catalog.filter(p => ['bird-cages', 'bird-travel'].includes(p.category))) {
-  sandbox.cage = cage;
-  const live = vm.runInContext('renderCompatibleAccessories(cage)', sandbox);
-  const page = readFileSync(new URL('../public/product/' + cage.slug + '.html', import.meta.url), 'utf8');
-  const recommendations = html => Array.from(html.matchAll(/class="accessory-card"[^>]*?\/product\/([^']+)\.html/g), m => m[1]);
-  const selected = recommendations(live);
-  assert.ok(selected.length > 0 && selected.every(slug => !bathSlugs.includes(slug)), cage.slug);
-  assert.deepEqual(recommendations(page), selected, cage.slug + ' static accessory recommendations');
+// Check the actual model IDs, including the small nest's different URL slug.
+// A missing decision must not be filled with a generic accessory.
+const regular = [
+  'bird-400-wire', 'bird-470-wire', 'bird-650-glass-door', 'bird-650-pet-door',
+  'bird-490-iron-wire-single', 'bird-490-iron-wire-upgraded',
+  'bird-490-transparent-door-single', 'bird-490-transparent-door-splash',
+  'bird-490-double-transparent-door', 'bird-490-double-splash-proof',
+  'bird-490-triple-standard', 'bird-490-triple-splash-proof'
+];
+const smallTravel = ['bird-travel-23', 'bird-travel-26', 'bird-travel-30'];
+const expectedFit = new Map([
+  ['bird-no-mess-parrot-feeder', regular],
+  ['bird-parrot-nest-small', regular],
+  ['bird-parrot-nest-large', regular],
+  ['bird-windmill-toy', [...regular, 'bird-travel-42']],
+  ['travel-feeding-set', smallTravel],
+  ['hay-rack', ['rabbit-650-cage', 'guinea-pig-650-cage']]
+]);
+const separate = new Set(['travel-feeding-set', 'hay-rack']);
+const byID = new Map(catalog.map(p => [p.id, p]));
+for (const [id, models] of expectedFit) {
+  const item = byID.get(id);
+  assert.deepEqual([...item.compatible_with].sort(), [...models].sort(), id);
+  assert.equal(Boolean(item.sold_separately), separate.has(id), id);
+  assert.ok(models.every(model => byID.has(model)), id);
+  assert.notEqual(item.accessory_type, 'universal', id);
 }
+const recommendations = html => Array.from(html.matchAll(/<a class="accessory-card" href="\/product\/([^"]+)\.html">/g), m => m[1]);
+let pairs = 0;
+for (const item of catalog) {
+  const expected = [...expectedFit].filter(([, ids]) => ids.includes(item.id)).map(([id]) => byID.get(id).slug);
+  const legacy = render(item, catalog).get('product-detail').innerHTML;
+  const page = readFileSync(new URL('../public/product/' + item.slug + '.html', import.meta.url), 'utf8');
+  for (const html of [legacy, page]) {
+    const links = recommendations(html);
+    assert.deepEqual(links.sort(), [...expected].sort(), item.id + ' confirmed links');
+    assert.equal(html.includes('class="compatible-accessories-section"'), expected.length > 0, item.id);
+    assert.ok(!links.some(slug => bathSlugs.includes(slug)), item.id);
+    assert.doesNotMatch(html, /Recommended Universal Accessories|>Universal Fit</, item.id);
+    if (expected.length) {
+      assert.ok(html.indexOf('class="inquiry-box"') < html.indexOf('class="compatible-accessories-section"'));
+      assert.equal((html.match(/>Sold separately</g) || []).length, expected.filter(s => separate.has(s)).length);
+    }
+    const note = html.match(/<div class="product-fit"[^>]*>.*?<p[^>]*>([^<]+)<\/p>/s);
+    assert.equal(Boolean(note), expectedFit.has(item.id), item.id);
+    if (note) {
+      assert.equal(note[1], item.fit_note + (separate.has(item.id) ? ' Sold separately.' : ''));
+      assert.ok(!html.includes('Compatible with most standard cage models'), item.id);
+      if (item.id === 'hay-rack') assert.match(note[1], /650 rabbit cage and the 650 guinea pig cage/i);
+      else if (item.id === 'travel-feeding-set') assert.match(note[1], /Fits 23, 26 and 30 travel cages\. Does not fit the 42 travel cage\./);
+      else if (item.id === 'bird-windmill-toy') assert.match(note[1], /650 bird cages and the 42 travel cage\. Does not fit 23, 26 or 30 travel cages\./);
+      else assert.match(note[1], /650 bird cages\. Does not fit 23, 26, 30 or 42 travel cages\./);
+    }
+  }
+  pairs += expected.length;
+}
+assert.equal(pairs, 54);
+console.log('Confirmed accessory links agree across static and legacy pages for ' + pairs + ' pairs');
 assert.deepEqual(checkView(listed), JSON.parse(rawList));
 checkView(listed.filter(p => p.category === 'bird-travel').reverse());
 checkView([]);

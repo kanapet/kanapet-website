@@ -13,7 +13,7 @@ def build():
   label,ids=SMALL_PET_COLLECTIONS[slug]
   extra=''
   if slug=='rabbit-guinea-pig-cages':
-   extra='<p class="range-link"><strong>Other small pet supplies</strong><a href="/product/hay-rack.html">Hay Rack</a> · Ask about mounting dimensions and fit before including a rack in your order.</p>'
+   extra='<p class="range-link"><strong>Other small pet supplies</strong><a href="/product/hay-rack.html">Hay Rack</a> · '+E(by['hay-rack']['fit_note'])+(' Sold separately.' if by['hay-rack'].get('sold_separately') else '')+'</p>'
   elif slug=='turtle-tanks':
    extra='<p class="range-link"><strong>Other reptile habitats</strong><a href="/product/hamster-70-reptile-fine-mesh.html">70 Folding Reptile Cage Set with Fine Mesh</a> · A complete enclosure with a standard-height cage, fine mesh and five feet.</p>'
   items=[by[i] for i in ids];url='https://www.kanapet.com/'+slug+'.html';title='Wholesale '+label+' | KANAPET';desc='Explore KANAPET '+label.lower()+'. Review existing models, dimensions, materials and MOQ, then request a wholesale or private-label quote.'

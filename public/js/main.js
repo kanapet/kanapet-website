@@ -559,7 +559,7 @@ function renderProductDetail() {
     keyFeatures = [
       'Made from food-grade, pet-safe materials',
       'Easy to install and clean',
-      'Compatible with most standard cage models',
+      ...(p.fit_note ? [] : ['Compatible with most standard cage models']),
       'Available in multiple colors and sizes',
       'Bulk pricing available for wholesale orders'
     ];
@@ -675,6 +675,7 @@ function renderProductDetail() {
       <table class="spec-table">
         ${specs.map(([k,v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}
       </table>
+      ${renderAccessoryFit(p)}
       ${descriptionHTML}
       ${renderProductComparison(p)}
       <div class="inquiry-box">
@@ -770,76 +771,47 @@ function renderRelatedProducts(product) {
   section.style.display = 'block';
 }
 
-// Render compatible accessories section for cage products
+// Cage-specific guidance comes from the same catalog used by the static build.
+function renderAccessoryFit(product) {
+  if (!product.fit_note) return '';
+  const separate = product.sold_separately ? ' Sold separately.' : '';
+  return `<div class="product-fit" style="margin:20px 0;">
+      <h3 style="font-size:16px;margin-bottom:10px;color:var(--text);">Cage Compatibility</h3>
+      <p style="color:var(--text-light);font-size:14px;margin:0;">${escapeProductText(product.fit_note)}${separate}</p>
+    </div>`;
+}
+
 function renderCompatibleAccessories(product) {
-  // Hamster models use explicit order links. Generic tubes do not fit every cage.
-  const accessoryCategory = {
+  // Hamster configurations use their own ordering links. A category or
+  // "universal" label alone is never evidence that an accessory fits.
+  const category = {
     'bird-cages': 'bird-accessories',
-    'bird-travel': 'bird-accessories'
+    'bird-travel': 'bird-accessories',
+    'other-small-pets': 'other-small-pets'
   }[product.category];
-  if (!accessoryCategory) return '';
-  
-  // Find dedicated accessories compatible with this product
-  const compatible = products.filter(p => 
-    p.category === accessoryCategory && p.accessory_type === 'dedicated' && 
-    p.compatible_with && 
-    p.compatible_with.includes(product.id)
-  );
-  
-  // Also find recommended universal accessories (same category)
-  const recommended = products.filter(p => 
-    p.accessory_type === 'universal' && 
-    p.category === accessoryCategory &&
-    (!p.compatible_with?.length || p.compatible_with.includes(product.id)) &&
-    !p.id.includes('shelf')
-  ).slice(0, 4);
-  
-  if (compatible.length === 0 && recommended.length === 0) return '';
-  
-  let html = '<div class="compatible-accessories-section">';
-  
-  if (compatible.length > 0) {
-    html += `
-      <h3 style="margin-bottom:16px;color:var(--primary);">🔧 Compatible Accessories for This Cage</h3>
-      <div class="accessory-grid">
-        ${compatible.map(acc => `
-          <div class="accessory-card" onclick="window.location.href='/product/${acc.slug}.html'" ${KEYBOARD_LINK_ATTRS}>
-            <div class="accessory-image">
-              <img src="${absImg(acc.image)}" alt="${escapeProductText(acc.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'placeholder\\'>📦</div>'">
-            </div>
+  if (!category) return '';
+  const matches = products.filter(acc => acc.category === category &&
+    Array.isArray(acc.compatible_with) && acc.compatible_with.includes(product.id));
+  if (!matches.length) return '';
+
+  const cards = matches.map(acc => {
+    const image = acc.image && !acc.image.endsWith('/product-photo-pending.svg')
+      ? `<div class="accessory-image">
+              <img src="${escapeProductText(absImg(acc.image))}" alt="${escapeProductText(acc.name)}" loading="lazy">
+            </div>` : '';
+    return `<a class="accessory-card" href="/product/${escapeProductText(acc.slug)}.html">${image}
             <div class="accessory-info">
-              <h3>${escapeProductText(acc.name)}</h3>
-              ${acc.size ? `<p class="accessory-size">${formatSize(acc.size)}</p>` : ''}
-              <span class="dedicated-badge">Dedicated Fit</span>
+              <h3>${escapeProductText(acc.name)}</h3>${acc.size ? `<p class="accessory-size">${formatSize(acc.size)}</p>` : ''}
+              <span class="universal-badge">${acc.sold_separately ? 'Sold separately' : 'Fits this model'}</span>
             </div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-  
-  if (recommended.length > 0) {
-    html += `
-      <h3 style="margin:32px 0 16px;color:var(--primary);">⭐ Recommended Universal Accessories</h3>
+          </a>`;
+  });
+  return `<div class="compatible-accessories-section">
+      <h3 style="margin:32px 0 16px;color:var(--primary);">⭐ Compatible Accessories</h3>
       <div class="accessory-grid">
-        ${recommended.map(acc => `
-          <div class="accessory-card" onclick="window.location.href='/product/${acc.slug}.html'" ${KEYBOARD_LINK_ATTRS}>
-            <div class="accessory-image">
-              <img src="${absImg(acc.image)}" alt="${escapeProductText(acc.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\\'placeholder\\'>📦</div>'">
-            </div>
-            <div class="accessory-info">
-              <h3>${escapeProductText(acc.name)}</h3>
-              ${acc.size ? `<p class="accessory-size">${formatSize(acc.size)}</p>` : ''}
-              <span class="universal-badge">Universal Fit</span>
-            </div>
-          </div>
-        `).join('')}
+        ${cards.join('\n        ')}
       </div>
-    `;
-  }
-  
-  html += '</div>';
-  return html;
+    </div>`;
 }
 
 // Two-level catalog filters: pet type first, product type second, optional color in a compact panel.

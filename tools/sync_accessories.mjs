@@ -3,7 +3,7 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const root = resolve(process.argv[2] || '.');
+const root = resolve(process.argv.slice(2).find(arg => arg !== '--check') || '.');
 const catalog = JSON.parse(readFileSync(resolve(root, 'public/data/products.json'), 'utf8'));
 const context = vm.createContext({document:{addEventListener(){}},console,URLSearchParams,catalog});
 vm.runInContext(readFileSync(resolve(root,'public/js/main.js'),'utf8'),context);
@@ -18,31 +18,54 @@ function bounds(html, start) {
   }
   throw new Error('Unclosed product section');
 }
-let changed=0;
-for(const product of catalog) {
-  context.fixture=product;
-  let output=vm.runInContext('renderCompatibleAccessories(fixture)',context);
-  const expected={'bird-cages':'bird-accessories','bird-travel':'bird-accessories'}[product.category];
-  const slugs=[...output.matchAll(/\/product\/([^']+)\.html/g)].map(m=>m[1]);
-  for(const slug of slugs) {
-    const acc=catalog.find(p=>p.slug===slug);
-    assert.equal(acc.category,expected,`${product.slug}: wrong animal accessory`);
-    if(acc.accessory_type==='dedicated') assert.ok(acc.compatible_with.includes(product.id));
+const check = process.argv.includes('--check');
+let changed = 0;
+const ids = new Set(catalog.map(p => p.id));
+for (const product of catalog) {
+  if (product.fit_note) {
+    assert.ok(Array.isArray(product.compatible_with) && product.compatible_with.length, product.id);
+    assert.equal(new Set(product.compatible_with).size, product.compatible_with.length, product.id);
+    for (const id of product.compatible_with) assert.ok(ids.has(id), id);
   }
-  if(expected) assert.ok(slugs.length,`${product.slug}: missing recommendations`);
-  else assert.equal(output,'');
-  // Keep event-handler markup well formed for static HTML.
-  output=output.replace(/ onerror="[^"]*"/g,'');
-  const file=resolve(root,`public/product/${product.slug}.html`);
-  let html=readFileSync(file,'utf8');
-  const original=html;
-  if (product.category==='hamster-cages') {
+  context.fixture = product;
+  const output = vm.runInContext('renderCompatibleAccessories(fixture)', context);
+  const note = vm.runInContext('renderAccessoryFit(fixture)', context);
+  const file = resolve(root, `public/product/${product.slug}.html`);
+  const original = readFileSync(file, 'utf8');
+  let html = original;
+  if (product.category === 'hamster-cages') {
     assert.ok(html.includes('<nav class="model-links"'), 'Generate model links before syncing '+product.slug);
+    assert.equal(output, '');
   }
-  const at=html.indexOf('<div class="compatible-accessories-section">');
-  if(at>=0){const b=bounds(html,at);html=html.slice(0,b.start)+output+html.slice(b.end);}
-  else if(output){const match=/<div\b[^>]*id="product-detail"[^>]*>/.exec(html);assert.ok(match);const b=bounds(html,match.index);html=html.slice(0,b.close)+output+html.slice(b.close);}
-  html=html.replace(/js\/main.js\?v=19/g,'js/main.js?v=20');
-  if(html!==original){writeFileSync(file,html);changed++;}
+  // Only replace the two sections this generator owns. Other product-specific
+  // features, comparison tables, ordering links and inquiry boxes stay intact.
+  const oldNote = html.indexOf('<div class="product-fit"');
+  if (oldNote >= 0) {
+    const b = bounds(html, oldNote);
+    html = html.slice(0, b.start) + html.slice(b.end);
+  }
+  if (note) {
+    const spec = html.indexOf('<table class="spec-table">');
+    const end = html.indexOf('</table>', spec);
+    assert.ok(spec >= 0 && end > spec, product.slug + ' missing specifications');
+    html = html.slice(0, end + 8) + note + html.slice(end + 8);
+    html = html.replace(/\s*<li>Compatible with most standard cage models<\/li>/g, '');
+  }
+  const at = html.indexOf('<div class="compatible-accessories-section">');
+  if (at >= 0) {
+    const b = bounds(html, at);
+    html = html.slice(0, b.start) + output + html.slice(b.end);
+  } else if (output) {
+    const detail = /<div\b[^>]*id="product-detail"[^>]*>/.exec(html);
+    assert.ok(detail, product.slug);
+    const b = bounds(html, detail.index);
+    html = html.slice(0, b.close) + output + html.slice(b.close);
+  }
+  if (html !== original) {
+    changed++;
+    if (!check) writeFileSync(file, html);
+    else console.error('Accessory content out of sync: ' + product.slug);
+  }
 }
-console.log(`Accessory categories verified for ${catalog.length} products; updated ${changed} pages.`);
+if (check) assert.equal(changed, 0);
+console.log(`Accessory fit verified for ${catalog.length} products; ${changed} pages changed.`);

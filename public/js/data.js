@@ -1935,7 +1935,6 @@ window.KANAPET_PRODUCTS = [
       "images/products/gallery/no-mess-feeder-scene-4.jpg",
       "images/products/gallery/no-mess-feeder-transparent.jpg"
     ],
-    "accessory_type": "universal",
     "moq_unit": "pc",
     "image_source": "excel",
     "image_variants": [
@@ -1958,7 +1957,22 @@ window.KANAPET_PRODUCTS = [
     "color_images": {
       "White": "images/products/excel-bird-feeder-drawer-white-0080b141.jpg",
       "Transparent": "images/products/excel-bird-feeder-drawer-clear-ff4d1faa.jpg"
-    }
+    },
+    "compatible_with": [
+      "bird-650-glass-door",
+      "bird-650-pet-door",
+      "bird-490-iron-wire-single",
+      "bird-490-iron-wire-upgraded",
+      "bird-490-transparent-door-single",
+      "bird-490-transparent-door-splash",
+      "bird-490-double-transparent-door",
+      "bird-490-double-splash-proof",
+      "bird-490-triple-standard",
+      "bird-490-triple-splash-proof",
+      "bird-400-wire",
+      "bird-470-wire"
+    ],
+    "fit_note": "Fits 400, 470, 490 and 650 bird cages. Does not fit 23, 26, 30 or 42 travel cages."
   },
   {
     "id": "bird-parrot-nest-small",
@@ -1990,7 +2004,6 @@ window.KANAPET_PRODUCTS = [
       "images/products/excel-bird-parrot-nest-small-c8c637f5.jpg",
       "images/products/parrot-nest-small-main.png"
     ],
-    "accessory_type": "universal",
     "moq_unit": "pc",
     "carton_size": {
       "w": 69,
@@ -2011,7 +2024,22 @@ window.KANAPET_PRODUCTS = [
     "default_image_variant": "excel-row-77",
     "color_images": {
       "Transparent": "images/products/excel-bird-parrot-nest-small-c8c637f5.jpg"
-    }
+    },
+    "compatible_with": [
+      "bird-650-glass-door",
+      "bird-650-pet-door",
+      "bird-490-iron-wire-single",
+      "bird-490-iron-wire-upgraded",
+      "bird-490-transparent-door-single",
+      "bird-490-transparent-door-splash",
+      "bird-490-double-transparent-door",
+      "bird-490-double-splash-proof",
+      "bird-490-triple-standard",
+      "bird-490-triple-splash-proof",
+      "bird-400-wire",
+      "bird-470-wire"
+    ],
+    "fit_note": "Fits 400, 470, 490 and 650 bird cages. Does not fit 23, 26, 30 or 42 travel cages."
   },
   {
     "id": "bird-parrot-nest-large",
@@ -2048,7 +2076,6 @@ window.KANAPET_PRODUCTS = [
       "images/products/excel-bird-nest-large-yellow-0d232886.jpg",
       "images/products/excel-bird-nest-large-green-eb5451bf.jpg"
     ],
-    "accessory_type": "universal",
     "moq_unit": "pc",
     "carton_size": {
       "w": 69,
@@ -2094,7 +2121,22 @@ window.KANAPET_PRODUCTS = [
       "White": "images/products/excel-bird-nest-large-white-2640f083.jpg",
       "Yellow Base": "images/products/excel-bird-nest-large-yellow-0d232886.jpg",
       "Green Base": "images/products/excel-bird-nest-large-green-eb5451bf.jpg"
-    }
+    },
+    "compatible_with": [
+      "bird-650-glass-door",
+      "bird-650-pet-door",
+      "bird-490-iron-wire-single",
+      "bird-490-iron-wire-upgraded",
+      "bird-490-transparent-door-single",
+      "bird-490-transparent-door-splash",
+      "bird-490-double-transparent-door",
+      "bird-490-double-splash-proof",
+      "bird-490-triple-standard",
+      "bird-490-triple-splash-proof",
+      "bird-400-wire",
+      "bird-470-wire"
+    ],
+    "fit_note": "Fits 400, 470, 490 and 650 bird cages. Does not fit 23, 26, 30 or 42 travel cages."
   },
   {
     "id": "bird-windmill-toy",
@@ -2127,7 +2169,6 @@ window.KANAPET_PRODUCTS = [
       "images/products/gallery/windmill-toy-scene-5.jpg",
       "images/products/gallery/windmill-toy-scene-6.jpg"
     ],
-    "accessory_type": "universal",
     "moq_unit": "pc",
     "image_source": "excel",
     "image_variants": [
@@ -2139,7 +2180,23 @@ window.KANAPET_PRODUCTS = [
       }
     ],
     "default_image_variant": "excel-row-82",
-    "color_images": {}
+    "color_images": {},
+    "compatible_with": [
+      "bird-travel-42",
+      "bird-650-glass-door",
+      "bird-650-pet-door",
+      "bird-490-iron-wire-single",
+      "bird-490-iron-wire-upgraded",
+      "bird-490-transparent-door-single",
+      "bird-490-transparent-door-splash",
+      "bird-490-double-transparent-door",
+      "bird-490-double-splash-proof",
+      "bird-490-triple-standard",
+      "bird-490-triple-splash-proof",
+      "bird-400-wire",
+      "bird-470-wire"
+    ],
+    "fit_note": "Fits 400, 470, 490 and 650 bird cages and the 42 travel cage. Does not fit 23, 26 or 30 travel cages."
   },
   {
     "id": "bird-perch-stick",
@@ -4187,7 +4244,14 @@ window.KANAPET_PRODUCTS = [
     "default_image_variant": "excel-row-18",
     "color_images": {
       "Transparent": "images/products/excel-travel-feeding-set-1a424b76.jpg"
-    }
+    },
+    "compatible_with": [
+      "bird-travel-23",
+      "bird-travel-26",
+      "bird-travel-30"
+    ],
+    "fit_note": "Fits 23, 26 and 30 travel cages. Does not fit the 42 travel cage.",
+    "sold_separately": true
   },
   {
     "id": "bird-seed-huller",
@@ -4393,7 +4457,13 @@ window.KANAPET_PRODUCTS = [
     ],
     "moq": "500 pcs",
     "notes": "Colors can be customized.",
-    "display_category": "Rabbit & Guinea Pig Accessories"
+    "display_category": "Rabbit & Guinea Pig Accessories",
+    "compatible_with": [
+      "rabbit-650-cage",
+      "guinea-pig-650-cage"
+    ],
+    "fit_note": "Fits the 650 rabbit cage and the 650 guinea pig cage.",
+    "sold_separately": true
   },
   {
     "id": "hamster-70-reptile-fine-mesh",
