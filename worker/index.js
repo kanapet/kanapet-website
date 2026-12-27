@@ -284,8 +284,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const productionHost = url.hostname === 'kanapet.com' || url.hostname === 'www.kanapet.com';
+    const locale = url.pathname.match(/^\/(?:zh|ja|es|it)(?=\/|$)/)?.[0] || '';
+    // All five catalogs have their own canonical destinations for historical links.
+    const languageRoot = locale;
+    const pagePath = url.pathname.slice(languageRoot.length);
     // Insights uses directory URLs while existing pages keep .html URLs.
-    if (['GET', 'HEAD'].includes(request.method) && /^\/insights(?:\/|$)/.test(url.pathname)) {
+    if (['GET', 'HEAD'].includes(request.method) && (/^\/insights(?:\/|$)/.test(url.pathname.slice(locale.length)) || (locale && ['', '/index.html'].includes(url.pathname.slice(locale.length))))) {
       let canonicalPath = url.pathname.replace(/\/index\.html$/, '/');
       if (!canonicalPath.endsWith('/') && !canonicalPath.split('/').pop().includes('.')) canonicalPath += '/';
       if (canonicalPath !== url.pathname) {
@@ -316,15 +320,15 @@ export default {
       return Response.redirect(url.href, status);
     }
 
-    if (url.pathname === '/product/bird-parrot-nest-old.html' ||
-        url.pathname === '/product/bird-parrot-nest-old') {
-      url.pathname = '/product/bird-no-mess-parrot-feeder.html';
+    if (pagePath === '/product/bird-parrot-nest-old.html' ||
+        pagePath === '/product/bird-parrot-nest-old') {
+      url.pathname = languageRoot + '/product/bird-no-mess-parrot-feeder.html';
       return Response.redirect(url.href, 301);
     }
 
-    if (url.pathname === '/product/hamster-bite-guard.html' ||
-        url.pathname === '/product/hamster-bite-guard') {
-      url.pathname = '/product/hamster-tube-anti-chew-ring.html';
+    if (pagePath === '/product/hamster-bite-guard.html' ||
+        pagePath === '/product/hamster-bite-guard') {
+      url.pathname = languageRoot + '/product/hamster-tube-anti-chew-ring.html';
       return Response.redirect(url.href, 301);
     }
 
@@ -347,10 +351,10 @@ export default {
     // Legacy product URLs (product.html?slug=X) -> canonical prerendered page.
     // 301 (not 302) so ranking signals consolidate on the static page, which is
     // the only version AI crawlers that skip JavaScript can actually read.
-    if (url.pathname === '/product.html') {
+    if (pagePath === '/product.html') {
       const slug = url.searchParams.get('slug');
       if (slug === null) {
-        return Response.redirect(new URL('/products.html', url.origin).href, 301);
+        return Response.redirect(new URL(languageRoot + '/products.html', url.origin).href, 301);
       }
       // Whitelist the slug: this value lands in the redirect target, so never
       // let arbitrary input through (open-redirect / cache-poisoning guard).
@@ -361,7 +365,7 @@ export default {
         };
         const lowerSlug = slug.toLowerCase();
         const normalizedSlug = legacySlugs[lowerSlug] || lowerSlug;
-        const target = new URL('/product/' + normalizedSlug + '.html', url.origin);
+        const target = new URL(languageRoot + '/product/' + normalizedSlug + '.html', url.origin);
         return Response.redirect(target.href, 301);
       }
     }

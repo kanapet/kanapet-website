@@ -1,6 +1,7 @@
 ---
 {
   "title": "Custom Pet Product Quotation Checklist: What to Prepare Before You Contact a Manufacturer",
+  "seoTitle": "Custom Pet Product Quote Checklist",
   "slug": "custom-pet-product-quotation-checklist",
   "description": "Prepare your 3D drawings or physical sample, customization details and packaging requirements before requesting a custom pet product quotation from KANAPET.",
   "summary": "A useful custom pet product inquiry starts with 3D drawings or a physical sample. This checklist helps buyers organize the product reference, colors, labels, cartons and assembly requirements before contacting KANAPET, and understand which details still need review before production.",

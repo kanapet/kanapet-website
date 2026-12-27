@@ -33,6 +33,43 @@ response = await worker.fetch(new Request('https://www.kanapet.com/insights/cust
 assert.equal(response.status, 200);
 assert.equal(insightsAssets[0], '/insights/custom-pet-product-development-process/index.html');
 
+// The page URL alone determines language, including when a browser prefers Chinese.
+const localeRoutes = new Map([
+  ['/ja', '/ja/'],
+  ['/ja/index.html?from=home', '/ja/?from=home'],
+  ['/it', '/it/'],
+  ['/es/index.html', '/es/'],
+  ['/zh', '/zh/'],
+  ['/zh/index.html?from=home', '/zh/?from=home'],
+  ['/zh/insights', '/zh/insights/'],
+  ['/it/insights/sample/index.html?from=local', '/it/insights/sample/?from=local'],
+  ['/ja/insights/sample', '/ja/insights/sample/'],
+  ['/es/insights', '/es/insights/'],
+  ['/zh/insights/custom-pet-product-quotation-checklist/index.html', '/zh/insights/custom-pet-product-quotation-checklist/'],
+  ...['ja','es','it'].flatMap(lang => [
+    [`/${lang}/product.html`, `/${lang}/products.html`],
+    [`/${lang}/product.html?slug=bird-travel-42`, `/${lang}/product/bird-travel-42.html`],
+    [`/${lang}/product.html?slug=bird-parrot-nest-old`, `/${lang}/product/bird-no-mess-parrot-feeder.html`],
+    [`/${lang}/product/hamster-bite-guard.html?from=legacy`, `/${lang}/product/hamster-tube-anti-chew-ring.html?from=legacy`]
+  ]),
+  ['/zh/product.html', '/zh/products.html'],
+  ['/zh/product.html?slug=bird-650-glass-door', '/zh/product/bird-650-glass-door.html'],
+  ['/zh/product.html?slug=bird-parrot-nest-old', '/zh/product/bird-no-mess-parrot-feeder.html'],
+  ['/zh/product/hamster-bite-guard.html?from=legacy', '/zh/product/hamster-tube-anti-chew-ring.html?from=legacy'],
+]);
+for (const [from, to] of localeRoutes) {
+  const result = await request('https://www.kanapet.com' + from);
+  assert.equal(result.status, 301, from);
+  assert.equal(result.headers.get('location'), 'https://www.kanapet.com' + to, from);
+}
+for (const page of ['/', '/ja/', '/es/', '/it/', '/zh/', '/zh/insights/', '/zh/insights/custom-pet-product-development-process/']) {
+  const req = new Request('https://www.kanapet.com' + page, {headers: {'Accept-Language': 'zh-CN,zh;q=0.9'}});
+  const result = await worker.fetch(req, insightsEnv);
+  assert.equal(result.status, 200);
+  assert.equal(insightsAssets.at(-1), page + 'index.html');
+}
+
+
 response = await request('http://www.kanapet.com/api/inquiry', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },

@@ -348,7 +348,16 @@ class CatalogTests(unittest.TestCase):
             for footer in Document(file.read_text()).root.find('footer'):
                 with self.subTest(file=file):
                     products = footer.find('div', **{'class': 'footer-col'})[0]
-                    self.assertEqual([a.attrs['href'].lstrip('/') for a in products.find('a')], expected)
+                    # All seven destinations must exist in the current language.
+                    locale = file.relative_to(self.public).parts[0]
+                    prefix = locale + '/' if locale in ('zh','ja','es','it') else ''
+                    scoped = [prefix + link for link in expected]
+                    links = products.find('a')
+                    self.assertEqual([a.attrs['href'].lstrip('/') for a in links], scoped)
+                    for a, url in zip(links, scoped):
+                        self.assertTrue((self.public / url).is_file())
+                        self.assertNotIn('data-english', a.attrs)
+                        self.assertNotEqual(a.attrs.get('hreflang'), 'en')
 
     def test_model_links_use_supported_ordering_relationships(self):
         def links(slug):

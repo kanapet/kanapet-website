@@ -67,8 +67,22 @@ async function run(baseUrl) {
   assert.equal(productUrls.length, products.length, 'sitemap product count differs from product data');
 
   const failures = [];
+  const documents = new Map();
+  const languageAssets = [];
+  for (const [root, lang] of [['', 'en'], ['/zh', 'zh-CN'], ['/ja', 'ja'], ['/es', 'es'], ['/it', 'it']]) {
+    const map = await readFile(resolve(ROOT, '.' + root + '/sitemap.xml'), 'utf8');
+    const links = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]));
+    assert.ok(links.length, 'empty language sitemap: ' + lang);
+    for (const { origin, pathname } of links) {
+      assert.ok(origin === SITE && pathname.startsWith(root + '/') && !documents.has(pathname), pathname);
+      documents.set(pathname, lang);
+    }
+    languageAssets.push(root + '/sitemap.xml', root + '/llms.txt');
+    if (root) languageAssets.push('/js/' + lang + '.js');
+  }
   const paths = [...new Set([
-    ...urls.map(value => new URL(value).pathname),
+    ...documents.keys(), ...languageAssets,
+    '/css/language.css', '/js/language.js',
     '/data/products.json',
     '/js/data.js',
     '/js/main.js',
@@ -82,13 +96,16 @@ async function run(baseUrl) {
       try {
         const response = await fetch(new URL(pathname, baseUrl), { redirect: 'follow' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        if (pathname.endsWith('.html') || pathname === '/') {
+        if (documents.has(pathname)) {
           const html = await response.text();
           if (!/<title>.+<\/title>/is.test(html)) throw new Error('missing title');
           if (/name="robots"[^>]+(?:noindex|none)/i.test(html)) throw new Error('page is noindex');
           const canonical = canonicalFrom(html);
-          if (!canonical.startsWith(SITE + '/')) throw new Error('missing/invalid canonical');
-          if (pathname.startsWith('/product/')) {
+          if (canonical !== SITE + pathname) throw new Error('wrong canonical');
+          const lang = html.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
+          if (lang !== documents.get(pathname)) throw new Error('wrong language');
+          if (!html.includes('hreflang="x-default"')) throw new Error('missing default language');
+          if (pathname.includes('/product/')) {
             if (!/<h1>.+<\/h1>/is.test(html)) throw new Error('missing product h1');
             const schemaText = html.match(/<script[^>]+id="product-jsonld"[^>]*>(.*?)<\/script>/is)?.[1];
             if (!schemaText) throw new Error('missing Product JSON-LD');

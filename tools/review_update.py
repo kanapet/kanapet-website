@@ -2,6 +2,7 @@
 import argparse
 import json
 import subprocess
+import sys
 from pathlib import Path
 from urllib.request import urlopen, Request
 
@@ -44,4 +45,5 @@ if __name__ == '__main__':
         changed = git('diff', '--name-only', 'origin/main').splitlines()
         changed += git('ls-files', '--others', '--exclude-standard').splitlines()
         check(json.loads(args.state.read_text()), current, changed, args.allow)
-        print('PASS: production baseline unchanged; all changed files explicitly allowed')
+        subprocess.run([sys.executable, '-B', 'tools/build_release.py', '--check'], cwd=ROOT, check=True)
+        print('PASS: production baseline unchanged; all changed files explicitly allowed; locales verified')

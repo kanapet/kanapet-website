@@ -1,6 +1,8 @@
 """Local preview with read-only production cover metadata and media assets."""
 import argparse
 import json
+import subprocess
+import sys
 import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -54,6 +56,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
+    subprocess.run([sys.executable, '-B', 'tools/build_release.py', '--check'], cwd=ROOT, check=True)
     # Fail before serving a misleading preview if published covers cannot be read.
     with urlopen(Request(LIVE + '/api/media/covers', headers={'User-Agent': 'Mozilla/5.0'}), timeout=20) as response:
         assert isinstance(json.load(response)['covers'], dict)

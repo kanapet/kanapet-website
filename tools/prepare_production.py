@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if os.environ.get('WORKERS_CI_BRANCH') != 'main' or not os.environ.get('WORKERS_CI_COMMIT_SHA'):
     sys.exit('Production uploads must originate from the main branch in Cloudflare Git Builds. Use tools/build_release.py for local previews; push main to publish.')
 for script, args in [
-    ('build_release.py', []),
+    ('build_release.py', ['--check']),
+    ('test_locale_sync.py', []),
     ('check_confirmed_products.py', []),
     ('test_release_guards.py', []),
     ('build_insights.py', ['--check']),

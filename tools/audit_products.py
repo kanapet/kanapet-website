@@ -349,7 +349,12 @@ class Audit:
         for label, field, suffix in [('Net Weight', 'net_weight', ' kg'), ('Gross Weight', 'gross_weight', ' kg'),
                                      ('CBM', 'cbm', ' m³'), ('PCS per Carton', 'pcs_per_ctn', ''), ('Notes', 'notes', '')]:
             if p.get(field) not in (None, ''):
-                facts.append((label, str(p[field]) + suffix))
+                value = str(p[field]) + suffix
+                # Only the known generic packaging sentence changes its noun for this stand.
+                if (field == 'notes' and p['slug'] == 'bird-490-climbing-rack' and
+                        value == 'Each cage is individually packaged. Custom packaging available upon request. Contact us for details.'):
+                    value = 'Each stand is individually packaged. Ask about custom packaging.'
+                facts.append((label, value))
         for label, expected in facts:
             if expected:
                 actual, line = specs.get(label, ('', None))

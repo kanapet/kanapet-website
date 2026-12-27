@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate Insights from Markdown with JSON front matter; no dependencies."""
 import argparse
+from build_bilingual import plain, decorate
 import datetime as dt
 import html
 import hashlib
@@ -68,7 +69,7 @@ def cta(listing=False):
 
 def build():
     home = (PUBLIC/'index.html').read_text(encoding='utf-8')
-    header = re.search(r'<header>.*?</header>', home, re.S)[0]
+    header = re.search(r'<header>.*?</header>', plain(home), re.S)[0]
     footer = re.search(r'<footer>.*?</footer>', home, re.S)[0]
     def absolute(fragment):
         return re.sub(r'href="(?!/|[a-zA-Z][a-zA-Z0-9+.-]*:|#)([^"]+)"', r'href="/\1"', fragment)
@@ -100,12 +101,13 @@ def build():
     outputs = {}
     def page(title, desc, path, cover, content, schemas):
         graph = {'@context':'https://schema.org','@graph':[organization]+schemas}
-        return f'''<!DOCTYPE html>
+        source = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{E(title)} | KANAPET</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{SITE+path}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{SITE+path}"><meta property="og:type" content="{'article' if schemas else 'website'}"><meta property="og:image" content="{SITE+cover}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="{asset_url('/css/style.css')}"><link rel="stylesheet" href="{asset_url('/css/insights.css')}">
 <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False).replace('<', chr(92)+'u003c')}</script></head><body class="insights-page">{header}<main id="main-content">{content}</main>{footer}<script src="{asset_url('/js/insights.js')}" defer></script></body></html>'''
+        return decorate(source, path)
     filters = '<div class="ins-filters" role="group" aria-label="Filter articles by category" hidden>'+''.join(f'<button type="button" data-filter="{E(c)}" aria-pressed="{str(c=="All").lower()}">{E(c)}</button>' for c in CATEGORIES)+'</div>'
     featured = next((a for a in articles if a.get('featured')), articles[0])
     listing = '<div class="container ins-list"><h1>Insights</h1><p class="ins-subtitle">Product knowledge, manufacturing experience and updates from KANAPET.</p>'+filters+card(featured,True)+'<div class="ins-grid">'+''.join(card(a) for a in articles if a!=featured)+'</div><p id="ins-empty" role="status" hidden>No articles in this category yet.</p>'+cta(True)+'</div>'
@@ -133,7 +135,7 @@ def build():
         related = [by_slug[s] for s in a.get('relatedArticles',[])] or [other for other in articles if other!=a]
         if related: body+='<section class="ins-related"><h2>Related Articles</h2><div class="ins-grid">'+''.join(card(other) for other in related[:3])+'</div></section>'
         body+=cta()
-        schema = {'@type':'Article','headline':a['title'],'description':a['description'],'image':SITE+a['coverImage'],'datePublished':a['datePublished'],'dateModified':a.get('dateModified',a['datePublished']),'author':{'@type':'Organization','name':'KANAPET','@id':organization['@id']},'publisher':{'@id':organization['@id']},'mainEntityOfPage':{'@type':'WebPage','@id':SITE+url(a)}}
+        schema = {'@type':'Article','headline':a['title'],'description':a['description'],'image':SITE+a['coverImage'],'datePublished':a['datePublished'],'dateModified':a.get('dateModified',a['datePublished']),'author':{'@type':'Organization','name':'KANAPET','@id':organization['@id']},'publisher':{'@id':organization['@id']},'mainEntityOfPage':{'@type':'WebPage','@id':SITE+url(a)},'inLanguage':'en'}
         bc={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':SITE+u} for i,(n,u) in enumerate(crumbs)]}
         outputs[PUBLIC/'insights'/a['slug']/'index.html']=page(a.get('seoTitle',a['title']),a['description'],url(a),a['coverImage'],'<div class="container ins-detail">'+body+'</div>',[schema,bc])
     sitemap=(PUBLIC/'sitemap.xml').read_text(encoding='utf-8')

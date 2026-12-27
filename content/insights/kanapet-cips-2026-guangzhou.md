@@ -1,6 +1,7 @@
 ---
 {
   "title": "Meet KANAPET at CIPS 2026 in Guangzhou: Hall 11.3, Booth G053",
+  "seoTitle": "CIPS 2026 Guangzhou · Hall 11.3, Booth G053",
   "slug": "kanapet-cips-2026-guangzhou",
   "description": "Meet KANAPET at CIPS 2026, November 12–15 in Guangzhou. Visit Hall 11.3, Booth G053 to discuss bird and small pet products, wholesale sourcing and OEM/ODM projects.",
   "summary": "KANAPET will attend the 30th China International Pet Show (CIPS 2026) in Guangzhou from November 12 to 15, 2026. Find us in Hall 11.3 at Booth G053 in Area B of the China Import and Export Fair Complex. We welcome buyers and business partners to discuss bird and small pet products, wholesale sourcing and custom manufacturing requirements.",

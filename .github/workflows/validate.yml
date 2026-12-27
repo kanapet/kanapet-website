@@ -22,9 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate release and protect confirmed products
+      - name: Verify reviewed five-language pages, SEO, GEO and confirmed products
         run: |
-          python3 tools/build_release.py
+          python3 tools/build_release.py --check
+          python3 tools/test_locale_sync.py
           python3 tools/check_confirmed_products.py
           python3 tools/test_release_guards.py
       - name: Build and verify Insights
@@ -60,7 +61,7 @@ jobs:
         run: |
           node tools/test_worker.mjs
           node tools/test_analytics.mjs
-      - name: Verify exact deployed release
+      - name: Verify deployed canonical pages and guides in every language
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: python3 tools/verify_release.py --retries 36
       - name: Notify IndexNow of changed canonical pages

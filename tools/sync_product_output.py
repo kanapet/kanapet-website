@@ -318,19 +318,25 @@ def meta_description(product, category):
         name = PRIORITY[product['slug']]
         size = format_size(product.get('size')).split(' (')[0]
         return f"Source the {name} wholesale from KANAPET. {size}; MOQ from {format_moq(product.get('moq'))}. Compare specifications and request a quote."
-    parts = [
-        f"Buy {product['name']} wholesale from Kanapet — leading {category.lower()} manufacturer since 1991."
-    ]
-    size = format_size(product.get("size"))
+    # Keep the precise carton and colour conditions even on a short sourcing card.
+    parts = [f"{product['name']} for wholesale orders."]
+    size = format_size(product.get('size'))
     if size:
-        parts.append(f" Product size: {size}.")
-    moq = format_moq(product.get("moq"))
+        parts.append(f"Dimensions {size}.")
+    moq = format_moq(product.get('moq'))
     if moq:
-        parts.append(f" MOQ from {moq}.")
-    parts.append(
-        " OEM/ODM available, custom colors, logos and packaging. 20,000㎡ factory in Foshan, China. Request a quote today."
-    )
-    return "".join(parts)
+        parts.append(f"MOQ from {moq}.")
+    elif product['slug'] in ('hamster-pipe-joint', 'hamster-tube-anti-chew-ring'):
+        parts.append('Quantity depends on the compatible tube order. Full cartons are optional.')
+    else:
+        parts.append('Ask KANAPET to confirm your minimum order.')
+    if product.get('fit_note'):
+        parts.append(product['fit_note'])
+        if product.get('sold_separately'):
+            parts.append('Sold separately.')
+    elif not size:
+        parts.append('Confirm dimensions and packing with KANAPET before ordering.')
+    return " ".join(parts)
 
 
 def product_schema(product, category):
@@ -378,6 +384,7 @@ def product_schema(product, category):
         schema.setdefault('additionalProperty', []).extend(
             {'@type': 'PropertyValue', 'name': key, 'value': value} for key, value in facts.items()
         )
+    schema["@id"] = schema["url"] + "#product"
     return schema
 
 
@@ -425,7 +432,11 @@ def specs_html(product):
     add("Included Accessories", product.get("accessories"))
     add("Available Versions", "; ".join(product.get("configuration_options", [])))
     add("MOQ", format_moq(product.get("moq")) or "Contact for order-specific MOQ")
-    add("Notes", product.get("notes"))
+    note = product.get("notes")
+    if product["slug"] == "bird-490-climbing-rack" and note == (
+            "Each cage is individually packaged. Custom packaging available upon request. Contact us for details."):
+        note = "Each stand is individually packaged. Ask about custom packaging."
+    add("Notes", note)
     return "\n".join(f"        <tr><th>{text(label)}</th><td>{text(value)}</td></tr>" for label, value in rows)
 
 
@@ -597,6 +608,10 @@ def sync_page(source, product, categories):
     source = replace_once(source, r'(<div[^>]*id="breadcrumb"[^>]*>).*?(</div>)',
                           lambda m: m[1] + trail + m[2], slug + ' breadcrumb', re.S)
     source = re.sub(r'(<div class="product-detail-info">\s*<div[^>]*>).*?(</div>)', lambda m: m[1] + text(product.get('display_category', category)) + m[2], source, count=1, flags=re.DOTALL)
+    if 'Manufacturer — Kanapet Since 1991</title>' in source or ' Wholesale | KANAPET</title>' in source:
+        title = text(product['name'] + ' Wholesale | KANAPET')
+        source = replace_once(source, r'<title>.*?</title>', lambda m: '<title>' + title + '</title>', slug + ' title')
+        source = replace_once(source, r'(<meta property="og:title" content=").*?("\s*/?>)', lambda m: m[1] + title + m[2], slug + ' OG title')
     description = meta_description(product, category)
     escaped_description = text(description)
     if product['category'] == 'bird-baths':
@@ -754,6 +769,13 @@ def sync_page(source, product, categories):
         "Made from food-grade, pet-safe materials",
         "Designed for routine installation, use and cleaning",
     )
+    if slug == "bird-490-climbing-rack":
+        # The generic cage template mentions doors and trays that do not describe this stand.
+        product = dict(product, features=[
+            "Wire stand with casters",
+            "Confirm cage compatibility and the items included in your quote.",
+            "OEM/ODM available — custom colors, logos and packaging",
+        ])
     if product.get("features"):
         source = replace_once(
             source,
@@ -946,6 +968,11 @@ def llms_catalog(products, categories):
                 facts.append(product["material"])
             if product["category"] == "bird-baths":
                 facts.append("available wholesale without a cage purchase")
+            for key in ('fit_note', 'expansion_note'):
+                if product.get(key):
+                    facts.append(product[key])
+            if product.get('sold_separately'):
+                facts.append('Sold separately.')
             lines.append(
                 f"- [{product['name']}]({SITE}/product/{product['slug']}.html) — " + ", ".join(facts)
             )
@@ -1058,4 +1085,3 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

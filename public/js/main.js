@@ -1,6 +1,23 @@
 // Kanapet Website — Main JS
 let products = [];
 let categories = {};
+
+// Language belongs to the document. Catalog IDs, filter keys, SKUs and
+// inquiry field names are invariant, including on a language change.
+const kpLocale = globalThis.window?.KP_LOCALE;
+const kpWords = kpLocale?.words;
+function kpText(text) {
+  if (kpWords && Object.prototype.hasOwnProperty.call(kpWords, text)) return kpWords[text];
+  if (['es','it'].includes(kpLocale?.lang) && typeof text === 'string' && /^[\d\s×.,*/()~+–\-a-z³]+$/.test(text) && /\b(?:cm|in|kg|mm)\b/.test(text)) {
+    return text.replace(/(\d)\.(?=\d)/g, '$1,');
+  }
+  return text;
+}
+const kpRoot = kpLocale?.root || '';
+const kpCount = count => kpText(count === 1 ? '{n} product' : '{n} products').replace('{n}', count);
+const kpPhoto = src => kpRoot && /(?:^|\/)product-photo-pending\.svg$/.test(src)
+  ? kpRoot + '/images/product-photo-pending.svg' : absImg(src);
+const kpDetail = slug => (kpLocale?.products && !kpLocale.products.includes(slug) ? '' : kpRoot) + '/product/' + slug + '.html';
 const KEYBOARD_BUTTON_ATTRS = `role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
 const KEYBOARD_LINK_ATTRS = `role="link" tabindex="0" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click();}"`;
 
@@ -55,9 +72,9 @@ function renderSwatches(colors, size = 'small', activeColor = null, productId = 
     const active = activeColor === c ? 'active' : '';
     const bg = isTransparent || isMulti ? '' : `background-color:${colorVal};`;
     const onclick = productId ? `onclick="switchProductColor('${productId}', '${c}')"` : '';
-    return `<span class="${cls} ${active}" style="${bg};cursor:pointer;" title="${c}" data-color="${c}" ${onclick} ${productId ? KEYBOARD_BUTTON_ATTRS : ''}></span>`;
+    return `<span class="${cls} ${active}" style="${bg};cursor:pointer;" title="${escapeProductText(kpText(c))}" aria-label="${escapeProductText(kpText(c))}" data-color="${c}" ${onclick} ${productId ? KEYBOARD_BUTTON_ATTRS : ''}></span>`;
   }).join('');
-  const label = colors.length > 1 ? `<span class="color-swatch-label">${colors.length} colors</span>` : '';
+  const label = colors.length > 1 ? `<span class="color-swatch-label">${kpText('{n} colors').replace('{n}', colors.length)}</span>` : '';
   return `<div class="color-swatches">${swatches}${label}</div>`;
 }
 
@@ -83,14 +100,16 @@ function selectProductImageVariant(productId, change) {
   detail.dataset.variantSelected = 'true';
   const mainImage = document.getElementById('product-main-image');
   const message = document.getElementById('variant-photo-status');
-  const label = ['material', 'color', 'configuration'].map(key => selection[key]).filter(Boolean).join(' / ');
+  const label = ['material', 'color', 'configuration'].map(key => kpText(selection[key])).filter(Boolean).join(' / ');
   detail.dataset.variantLabel = label;
+  detail.dataset.variantKey = variant?.id || '';
+  detail.dataset.selection = JSON.stringify(selection);
   if (variant && mainImage) {
     mainImage.style.display = '';
-    setMainImage(mainImage, absImg(variant.image), variant.title || product.name);
+    setMainImage(mainImage, kpPhoto(variant.image), kpText(variant.title || product.name));
   }
   if (!variant && mainImage) mainImage.style.display = 'none';
-  if (message) message.textContent = variant ? label : `Photo for ${label || 'this option'} is not available yet. Please enquire.`;
+  if (message) message.textContent = variant ? label : [label, kpText('Photo for this option is not available yet. Please enquire.')].filter(Boolean).join(' · ');
   detail.querySelectorAll('[data-variant-dimension]').forEach(button => {
     const active = selection[button.dataset.variantDimension] === button.dataset.variantValue;
     button.classList.toggle('active', active);
@@ -184,8 +203,8 @@ async function loadData() {
   }
   try {
     const [pRes, cRes] = await Promise.all([
-      fetch('data/products.json'),
-      fetch('data/categories.json')
+      fetch('/data/products.json'),
+      fetch('/data/categories.json')
     ]);
     products = await pRes.json();
     categories = await cRes.json();
@@ -346,29 +365,34 @@ function updateCatalogCategoryCounts() {
   document.querySelectorAll('[data-category-count]').forEach(el => {
     const group = catalogGroup(el.dataset.categoryCount);
     const count = products.filter(product => isCatalogProduct(product) && group.matches(product)).length;
-    el.textContent = `${count} product${count === 1 ? '' : 's'}`;
+    el.textContent = kpCount(count);
   });
 }
 
 // Product card HTML
 function productCard(p, variantCount = 1, featured = false) {
-  const catName = catalogLabel(p);
+  const catName = kpText(catalogLabel(p));
+  const url = kpDetail(p.slug);
+  const fallback = kpRoot && !url.startsWith(kpRoot + '/')
+    ? ' data-english="true" hreflang="en" title="' + escapeProductText(kpText('Open in English')) + '"' : '';
+  const name = escapeProductText(kpText(p.name));
+  const moq = p.moq ? `MOQ: ${formatMoq(p.moq)}` : 'Contact for MOQ';
   return `
     <div class="product-card" data-cat="${p.category}">
-      <a href="/product/${p.slug}.html" class="product-img-link">
+      <a href="${url}"${fallback} class="product-img-link">
         <div class="product-img">
-          <img src="${p.image}" alt="${escapeProductText(p.name)}" width="800" height="800" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <img src="${kpPhoto(p.image)}" alt="${name}" width="800" height="800" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
           <div class="placeholder" style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:48px;color:var(--primary-light);opacity:0.3;">📦</div>
         </div>
       </a>
       <div class="product-info">
-        <a href="/product/${p.slug}.html" class="product-name-link"><h3>${escapeProductText(p.name)}</h3></a>
-        <div class="product-meta">${formatSize(p.size)}</div>
+        <a href="${url}"${fallback} class="product-name-link"><h3>${name}</h3></a>
+        <div class="product-meta">${kpText(formatSize(p.size))}</div>
         <div class="product-meta">${catName}</div>
-        ${featured ? '<div class="product-programs"><span>Wholesale</span><span>Private Label</span></div>' : ''}
+        ${featured ? `<div class="product-programs"><span>${kpText('Wholesale')}</span><span>${kpText('Private Label')}</span></div>` : ''}
         ${renderSwatches(p.colors, 'small', null, null, p.color_swatches)}
-        <div class="product-moq">${p.moq ? `MOQ: ${formatMoq(p.moq)}` : 'Contact for MOQ'}</div>
-        <a href="/product/${p.slug}.html" class="btn btn-primary">Request Quote</a>
+        <div class="product-moq">${escapeProductText(kpText(moq))}</div>
+        <a href="${url}"${fallback} class="btn btn-primary">${kpText('Request Quote')}</a>
       </div>
     </div>
   `;
@@ -407,8 +431,9 @@ function renderCatalog(list, displayTitle) {
   const grid = document.getElementById('all-products');
   grid.innerHTML = list.length
     ? list.map(p => productCard(p, 0)).join('')
-    : '<p style="text-align:center;grid-column:1/-1;padding:40px;color:var(--text-light)">No products found.</p>';
-  const count = `${list.length} product${list.length === 1 ? '' : 's'}`;
+    : `<p class="empty-results">${kpText('No products found.')}</p>`;
+  const count = kpCount(list.length);
+  displayTitle = kpText(displayTitle);
   const title = document.getElementById('catalog-page-title');
   title.innerHTML = `${escapeProductText(displayTitle)} <span>— <span id="catalog-count">${count}</span></span>`;
   const summary = document.getElementById('catalog-summary');
@@ -419,8 +444,8 @@ function renderCatalog(list, displayTitle) {
     const page = JSON.parse(schema.textContent);
     page.mainEntity.numberOfItems = list.length;
     page.mainEntity.itemListElement = list.map((p, i) => ({
-      '@type': 'ListItem', position: i + 1, name: p.name,
-      url: new URL(`/product/${p.slug}.html`, page.url).href,
+      '@type': 'ListItem', position: i + 1, name: kpText(p.name),
+      url: new URL(kpDetail(p.slug), page.url).href,
     }));
     schema.textContent = JSON.stringify(page).replaceAll('<', '\\u003c');
   }
@@ -840,9 +865,16 @@ function setupFilters() {
     activeSubcategory = 'baths';
     activeTertiary = null;
   }
-  let activeColor = params.get('color') || null;
+  // Older links use lowercase color names. Match them to actual option keys
+  // so the selected button and its translation agree with the results.
+  const colorParam = params.get('color');
+  let activeColor = colorParam ? products.flatMap(p => p.colors || []).find(
+    value => value.toLowerCase() === colorParam.toLowerCase()) || colorParam : null;
   let legacyCategory = LEGACY_PRESERVED_CATEGORIES.has(params.get('cat')) ? params.get('cat') : null;
-  let sortBy = sortSelect?.value || 'featured';
+  let sortBy = params.get('sort') === 'name' ? 'name' : 'featured';
+  if (sortSelect) sortSelect.value = sortBy;
+  filterPanel.hidden = params.get('panel') !== 'open';
+  filterToggle.setAttribute('aria-expanded', String(!filterPanel.hidden));
 
   const categoryProducts = () => {
     let list = products.filter(isCatalogProduct);
@@ -863,14 +895,18 @@ function setupFilters() {
     if (activeSubcategory) next.set('sub', activeSubcategory);
     if (activeTertiary) next.set('type', activeTertiary);
     if (activeColor) next.set('color', activeColor);
-    const query = next.toString();
-    history.replaceState(null, '', query ? `products.html?${query}` : 'products.html');
+    if (sortBy === 'name') next.set('sort', sortBy);
+    if (!filterPanel.hidden) next.set('panel','open');
+    const url = new URL(location.href);
+    url.search = next.toString();
+    history.replaceState(history.state, '', url);
+    document.dispatchEvent(new Event('kanapet:catalog'));
   };
 
   const renderControls = () => {
     const group = catalogGroup(activeGroup);
     const subcategories = group.subcategories || [];
-    primaryBar.innerHTML = CATALOG_GROUPS.map(item => `<button type="button" class="filter-btn ${item.id === group.id ? 'active' : ''}" data-group="${item.id}">${item.label}</button>`).join('');
+    primaryBar.innerHTML = CATALOG_GROUPS.map(item => `<button type="button" class="filter-btn ${item.id === group.id ? 'active' : ''}" data-group="${item.id}">${kpText(item.label)}</button>`).join('');
     primaryBar.querySelectorAll('[data-group]').forEach(button => button.addEventListener('click', () => {
       activeGroup = button.dataset.group;
       activeSubcategory = null;
@@ -884,14 +920,14 @@ function setupFilters() {
       const primaryOptions = CATALOG_GROUPS.map(item => {
         const selected = item.id === group.id;
         const chevron = item.subcategories?.length ? `<span class="catalog-sidebar-chevron" aria-hidden="true">${selected ? '⌃' : '›'}</span>` : '';
-        return `<button type="button" class="catalog-sidebar-option ${selected ? 'active' : ''}" data-sidebar-group="${item.id}" aria-pressed="${selected}"><span>${item.label}</span>${chevron}</button>`;
+        return `<button type="button" class="catalog-sidebar-option ${selected ? 'active' : ''}" data-sidebar-group="${item.id}" aria-pressed="${selected}"><span>${kpText(item.label)}</span>${chevron}</button>`;
       }).join('');
       const secondaryOptions = subcategories.length
-        ? `<div class="catalog-sidebar-suboptions catalog-top-suboptions">${subcategories.map(sub => `<button type="button" class="catalog-sidebar-suboption ${sub.id === activeSubcategory ? 'active' : ''}" data-sidebar-subcategory="${sub.id}" data-sidebar-parent="${group.id}">${sub.label}</button>`).join('')}</div>`
+        ? `<div class="catalog-sidebar-suboptions catalog-top-suboptions">${subcategories.map(sub => `<button type="button" class="catalog-sidebar-suboption ${sub.id === activeSubcategory ? 'active' : ''}" data-sidebar-subcategory="${sub.id}" data-sidebar-parent="${group.id}">${kpText(sub.label)}</button>`).join('')}</div>`
         : '';
       const selectedSubcategory = subcategories.find(item => item.id === activeSubcategory);
       const tertiaryOptions = selectedSubcategory?.subcategories?.length
-        ? `<div class="catalog-sidebar-suboptions catalog-top-suboptions catalog-tertiary-options">${selectedSubcategory.subcategories.map(sub => `<button type="button" class="catalog-sidebar-suboption ${sub.id === activeTertiary ? 'active' : ''}" data-sidebar-tertiary="${sub.id}">${sub.label}</button>`).join('')}</div>`
+        ? `<div class="catalog-sidebar-suboptions catalog-top-suboptions catalog-tertiary-options">${selectedSubcategory.subcategories.map(sub => `<button type="button" class="catalog-sidebar-suboption ${sub.id === activeTertiary ? 'active' : ''}" data-sidebar-tertiary="${sub.id}">${kpText(sub.label)}</button>`).join('')}</div>`
         : '';
       sidebarOptions.innerHTML = `<div class="catalog-primary-options">${primaryOptions}</div>${secondaryOptions}${tertiaryOptions}`;
       sidebarOptions.querySelectorAll('[data-sidebar-group]').forEach(button => button.addEventListener('click', () => {
@@ -904,7 +940,7 @@ function setupFilters() {
       }));
       sidebarOptions.querySelectorAll('[data-sidebar-subcategory]').forEach(button => button.addEventListener('click', () => {
         activeGroup = button.dataset.sidebarParent;
-        activeSubcategory = button.dataset.sidebarSubcategory;
+        activeSubcategory = activeSubcategory === button.dataset.sidebarSubcategory ? null : button.dataset.sidebarSubcategory;
         activeTertiary = null;
         activeColor = null;
         legacyCategory = null;
@@ -918,7 +954,7 @@ function setupFilters() {
       }));
     }
     secondaryGroup.hidden = subcategories.length === 0;
-    secondaryBar.innerHTML = subcategories.map(item => `<button type="button" class="filter-btn ${item.id === activeSubcategory ? 'active' : ''}" data-subcategory="${item.id}">${item.label}</button>`).join('');
+    secondaryBar.innerHTML = subcategories.map(item => `<button type="button" class="filter-btn ${item.id === activeSubcategory ? 'active' : ''}" data-subcategory="${item.id}">${kpText(item.label)}</button>`).join('');
     secondaryBar.querySelectorAll('[data-subcategory]').forEach(button => button.addEventListener('click', () => {
       activeSubcategory = activeSubcategory === button.dataset.subcategory ? null : button.dataset.subcategory;
       activeTertiary = null;
@@ -926,7 +962,7 @@ function setupFilters() {
       legacyCategory = null;
       render();
     }));
-    secondarySelect.innerHTML = `<option value="">Product type: All ${group.label} products</option>${subcategories.map(item => `<option value="${item.id}">${item.label}</option>`).join('')}`;
+    secondarySelect.innerHTML = `<option value="">${kpLocale ? kpText('All {group}').replace('{group}', kpText(group.label)) : `Product type: All ${group.label} products`}</option>${subcategories.map(item => `<option value="${item.id}">${kpText(item.label)}</option>`).join('')}`;
     secondarySelect.value = activeSubcategory || '';
     secondarySelect.onchange = () => {
       activeSubcategory = secondarySelect.value || null;
@@ -942,7 +978,7 @@ function setupFilters() {
     colorBar.innerHTML = colors.map(color => {
       const colorValue = COLOR_MAP[color] || '#ccc';
       const transparent = colorValue === 'transparent';
-      return `<button type="button" class="color-filter-btn ${color === activeColor ? 'active' : ''}" data-color="${color}"><span class="color-dot ${transparent ? 'transparent' : ''}" style="${transparent ? '' : `background:${colorValue}`}"></span>${color}</button>`;
+      return `<button type="button" class="color-filter-btn ${color === activeColor ? 'active' : ''}" data-color="${color}"><span class="color-dot ${transparent ? 'transparent' : ''}" style="${transparent ? '' : `background:${colorValue}`}"></span>${kpText(color)}</button>`;
     }).join('');
     colorBar.querySelectorAll('[data-color]').forEach(button => button.addEventListener('click', () => {
       activeColor = activeColor === button.dataset.color ? null : button.dataset.color;
@@ -954,18 +990,22 @@ function setupFilters() {
     const candidates = categoryProducts();
     let list = candidates;
     if (activeColor) list = list.filter(p => p.colors?.some(color => color.toLowerCase() === activeColor.toLowerCase()));
-    if (sortBy === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === 'name') {
+      const cmp = new Intl.Collator(kpLocale?.lang || 'en', { numeric: true });
+      list = [...list].sort((a, b) => cmp.compare(kpText(a.name), kpText(b.name)));
+    }
     const group = catalogGroup(activeGroup);
     const subcategory = group.subcategories?.find(item => item.id === activeSubcategory);
     renderControls();
     renderColors(candidates);
     const tertiary = subcategory?.subcategories?.find(item => item.id === activeTertiary);
-    const displayTitle = tertiary?.label || subcategory?.label || (group.id !== 'all' ? group.label : 'All products');
+    const legacyTitle = {'bird-cages':'Bird Cages', 'hamster-accessories':'Hamster Accessories', 'other-small-pets':'Cats, Rabbits & Other Animals'};
+    const displayTitle = legacyTitle[legacyCategory] || tertiary?.label || subcategory?.label || (group.id !== 'all' ? group.label : 'All products');
     renderCatalog(list, displayTitle);
     filterClear.hidden = !activeColor;
     filterCount.hidden = !activeColor;
     filterCount.textContent = activeColor ? '×' : '';
-    filterToggleLabel.textContent = activeColor ? `Color: ${activeColor}` : 'Color: All';
+    filterToggleLabel.textContent = activeColor ? (kpLocale ? kpText('Color') + (kpRoot === '/zh' ? '　' : ' · ') + kpText(activeColor) : `Color: ${activeColor}`) : kpText('Color: All');
     updateUrl();
   };
 
@@ -978,6 +1018,7 @@ function setupFilters() {
     const opening = filterPanel.hidden;
     filterPanel.hidden = !opening;
     filterToggle.setAttribute('aria-expanded', String(opening));
+    updateUrl();
   });
   filterClear.addEventListener('click', () => { activeColor = null; render(); });
   if (sortSelect) sortSelect.addEventListener('change', () => { sortBy = sortSelect.value; render(); });
@@ -993,7 +1034,7 @@ function setupContactForm() {
   const product = params.get('product');
   if (product) {
     const productField = form.querySelector('[name="product"]');
-    if (productField) productField.value = decodeURIComponent(product);
+    if (productField) productField.value = kpText(product);
   }
 
   let status = form.querySelector('[data-inquiry-status]');
@@ -1011,9 +1052,9 @@ function setupContactForm() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('button[type="submit"]');
-    btn.textContent = 'Sending...';
+    btn.textContent = kpText('Sending...');
     btn.disabled = true;
-    status.textContent = 'Sending your inquiry securely…';
+    status.textContent = kpText('Sending your inquiry securely…');
 
     // 获取表单数据
     const formData = new FormData(form);
@@ -1046,19 +1087,19 @@ function setupContactForm() {
       form.innerHTML = `
         <div style="text-align:center;padding:40px 20px;">
           <div style="font-size:48px;margin-bottom:16px;">✅</div>
-          <h3 style="font-size:22px;margin-bottom:10px;">Thank You!</h3>
-          <p style="color:var(--text-light);margin-bottom:8px;">Your inquiry was accepted for delivery.</p>
-          ${out.requestId ? `<p style="color:var(--text-light);font-size:13px;margin-bottom:8px;">Reference: ${out.requestId}</p>` : ''}
-          <p style="color:var(--text-light);margin-bottom:20px;">Thank you for sharing your requirements.</p>
-          <a href="products.html" class="btn btn-ghost">Browse More Products</a>
+          <h3 style="font-size:22px;margin-bottom:10px;">${kpText('Thank You!')}</h3>
+          <p style="color:var(--text-light);margin-bottom:8px;">${kpText('Your inquiry was accepted for delivery.')}</p>
+          ${out.requestId ? `<p style="color:var(--text-light);font-size:13px;margin-bottom:8px;">${kpText('Reference')} ${escapeProductText(out.requestId)}</p>` : ''}
+          <p style="color:var(--text-light);margin-bottom:20px;">${kpText('Thank you for sharing your requirements.')}</p>
+          <a href="products.html" class="btn btn-ghost">${kpText('Browse More Products')}</a>
         </div>
       `;
     } catch (err) {
-      btn.textContent = 'Send Inquiry';
+      btn.textContent = kpText('Send Inquiry');
       btn.disabled = false;
       status.textContent = err && (err.name === 'AbortError' || err.deliveryUnknown)
-        ? 'Delivery could not be confirmed in time. Your details are still here; please do not resend automatically. You can wait and try once, or email sales@kanapet.com with the same inquiry.'
-        : 'We could not confirm delivery. Your details are still here; please try again or email sales@kanapet.com.';
+        ? kpText('Delivery could not be confirmed in time. Your details are still here; please do not resend automatically. You can wait and try once, or email sales@kanapet.com with the same inquiry.')
+        : kpText('We could not confirm delivery. Your details are still here; please try again or email sales@kanapet.com.');
     } finally {
       clearTimeout(timeout);
     }
@@ -1072,9 +1113,9 @@ function setupWeChatCopy() {
       const status = button.parentElement.querySelector('.wechat-copy-status');
       try {
         await navigator.clipboard.writeText(wechatId);
-        status.textContent = 'Copied';
+        status.textContent = kpText('Copied');
       } catch {
-        status.textContent = 'Copy failed';
+        status.textContent = kpText('Copy failed');
       }
       window.setTimeout(() => { status.textContent = ''; }, 2000);
     });
@@ -1128,6 +1169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupContactForm();
   setupWeChatCopy();
   setupWeChatQr();
+  document.dispatchEvent(new Event('kanapet:ready'));
 });
 
 // Product image switch function
@@ -1148,12 +1190,14 @@ function openLightbox(src) {
   if (lb && img) {
     img.src = src;
     lb.classList.add('active');
+    lb.dispatchEvent(new Event('kanapet:zoom'));
     document.body.style.overflow = 'hidden';
   }
 }
 function closeLightbox() {
   const lb = document.getElementById('lightbox');
   if (lb) {
+    if (lb.classList.contains('active')) lb.dispatchEvent(new Event('kanapet:unzoom'));
     lb.classList.remove('active');
     document.body.style.overflow = '';
   }
@@ -1180,7 +1224,7 @@ function siteSource() {
 }
 function trackSiteEvent(event) {
   if (!sitePrivacy()) return;
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/^\/(?:zh|ja|es|it)(?=\/)/, '');
   const group = path === '/' || path === '/index.html' ? 'home' : path === '/bird-cages.html' ? 'bird_cages' : path === '/hamster-cages.html' ? 'hamster_cages' : path.startsWith('/product/') || path === '/product.html' ? 'product' : path === '/contact.html' ? 'contact' : 'other';
   try {
     fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, group, source: siteSource() }), keepalive: true }).catch(() => {});

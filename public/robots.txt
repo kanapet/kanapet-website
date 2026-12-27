@@ -56,3 +56,7 @@ User-agent: Diffbot
 Allow: /  # Diffbot
 
 Sitemap: https://www.kanapet.com/sitemap.xml
+Sitemap: https://www.kanapet.com/zh/sitemap.xml
+Sitemap: https://www.kanapet.com/ja/sitemap.xml
+Sitemap: https://www.kanapet.com/es/sitemap.xml
+Sitemap: https://www.kanapet.com/it/sitemap.xml

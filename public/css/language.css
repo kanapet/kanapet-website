@@ -1,0 +1,251 @@
+/* Site colors, product layouts, swatches and floating chat come from the
+   English site's shared style.css. Keep locale-specific additions separate. */
+:root { scroll-padding-top: 80px; }
+html[lang=zh-CN] { --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif; }
+:where(button,select,input) { font-family:inherit; }
+:where(a,button,[tabindex],select):focus-visible {outline:3px solid var(--primary-dark);outline-offset:4px}
+:where(.hero,.catalog-hero,.cta-banner,footer) a:focus-visible {outline-color:white}
+.nav-inner { gap:clamp(16px, 2.1vw, 28px); }
+.nav-inner .logo { flex-shrink:0 }
+.nav-links { margin-left:auto; gap:clamp(16px,2.05vw,30px); }
+.nav-inner :is(.nav-links,.nav-cta) {white-space:nowrap}
+.nav-inner .desktop-quote {font-size:15px;padding:10px 22px}
+.nav-links li:has(> .nav-cta) {display:none}
+/* The language choices stay usable even when scripts are disabled. */
+.language-switch {display:flex;align-items:center;color:var(--text);flex-shrink:0;position:relative}
+.language-menu {position:relative;font:600 14px/1.35 var(--font);color:var(--text)}
+.language-menu summary {list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:42px;padding:7px 10px;border-radius:10px;white-space:nowrap}
+.language-menu summary::-webkit-details-marker {display:none}
+.language-menu summary:hover,.language-menu[open] summary {background:var(--bg-soft);color:var(--primary-dark)}
+.language-menu summary:focus-visible,.language-menu a:focus-visible,.buyer-faq summary:focus-visible {outline:3px solid var(--primary-dark);outline-offset:1px}
+.language-menu summary i {width:7px;height:7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg);margin:0 2px}
+.language-menu[open] summary i {transform:translateY(1px) rotate(225deg)}
+.language-list {position:absolute;top:calc(100% + 7px);right:0;z-index:1005;min-width:184px;width:max-content;max-width:205px;max-height:calc(100dvh - 86px);overflow:auto;padding:7px;background:white;box-shadow:0 14px 38px #0b324824,0 3px 8px #0b324811;border:1px solid var(--border);border-radius:14px;text-align:left}
+.language-switch a {display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:41px;padding:9px 13px;border-radius:8px;color:var(--text);font:500 15px/1.3 var(--font);white-space:nowrap}
+.language-switch a[aria-current] {background:var(--bg-soft);color:var(--primary-dark); font-weight:700}
+.language-switch a[aria-current]::after {content:"";display:block;width:7px;height:12px;transform:rotate(45deg) translateY(-2px);border:solid currentColor;border-width:0 2px 2px 0;margin-right:5px}
+.language-switch a:not([aria-current]):hover {color:var(--primary-dark);background:var(--bg-soft)}
+.language-other {display:block;font:500 12px/1.35 var(--font);margin:6px 5px 0;padding:11px 8px 5px;color:var(--text-light);border-top:1px solid var(--border)}
+:lang(zh-CN) .hero h1 {line-height:1.25;letter-spacing:.015em}
+:lang(zh-CN) .hero h1 em {display:block}
+:lang(zh-CN) .hero p {line-height:1.85}
+:lang(zh-CN) .hero-eyebrow {letter-spacing:.1em}
+:lang(zh-CN) .hero-btns a {display:inline-flex;align-items:center;justify-content:center}
+:lang(zh-CN) .catalog-hero h1 {letter-spacing:.02em;line-height:1.12}
+:lang(zh-CN) .catalog-hero-links {max-width:575px;gap:9px 21px}
+:lang(zh-CN) .section-tag {letter-spacing:.1em}
+:lang(zh-CN) .section-title,:lang(zh-CN) .case-card h3,:lang(zh-CN) .work-path-card h3 {line-height:1.4;text-wrap:balance}
+:lang(zh-CN) .product-info h3 {line-height:1.48}
+:lang(zh-CN) .catalog-list-heading h2 {letter-spacing:0}
+:lang(zh-CN) .product-meta {line-height:1.65}
+:lang(zh-CN) .product-moq {font-size:13px;line-height:1.7}
+:lang(zh-CN) .stat-num {font-variant-numeric:tabular-nums;white-space:nowrap}
+:lang(zh-CN) .stat-label {font-size:14px}
+:lang(zh-CN) .product-sku {font-size:13px}
+:lang(zh-CN) #procurement-guide p {font-size:15px;line-height:1.85;margin-top:10px}
+:lang(zh-CN) .product-detail-info>div p {line-height:1.8}
+:lang(zh-CN) .product-info,:lang(zh-CN) .catalog-sidebar-options {line-break:strict}
+:lang(zh-CN) .work-path-card ul {min-height:0}
+:lang(zh-CN) .section-desc {text-wrap:pretty}
+.product-info, .product-detail-info, .product-gallery, .catalog-content, .accessory-card, .related-product-card {min-width:0}
+.product-info h3,.product-meta,.product-moq,.catalog-list-heading h2,.product-detail-info h1 {overflow-wrap:anywhere}
+.catalog-category-panel .catalog-top-suboptions {flex-wrap:wrap;row-gap:4px}
+.catalog-category-panel button:focus-visible {outline-offset:-3px}
+.filter-panel[hidden] {display:none}
+.empty-results {grid-column:1/-1;text-align:center;padding:45px 10px;color:var(--text-light)}
+:lang(zh-CN) [data-pending] .product-img img {visibility:hidden}
+.pending-label {position:absolute;inset:14px;display:grid;place-items:center;background:var(--bg-soft);color:var(--text-light);font-size:14px}
+#breadcrumb {overflow-wrap:anywhere}
+.product-thumb img {cursor:pointer}
+html:not([lang=en]) :is(.accessory-info h3,.related-product-info h3) {display:block;overflow-wrap:anywhere}
+html:not([lang=en]) :is(.accessory-size,.universal-badge,.inquiry-box .btn) {white-space:normal;overflow-wrap:anywhere}
+.product-thumbnails {position:relative}
+#variant-photo-status:empty {display:none}
+@media(min-width:980px) and (max-width:1119px) {
+  .nav-inner {gap:15px}
+  .nav-links {gap:16px}
+  .nav-links a,.nav-inner .desktop-quote {font-size:14px}
+  .nav-inner .desktop-quote {padding-inline:16px}
+}
+@media(max-width:979px) {
+  .nav-inner {gap:14px}
+  .nav-links {display:none;position:absolute;top:68px;left:0;right:0;max-height:calc(100dvh - 70px);overflow:auto;background:white;flex-direction:column;gap:4px;padding:10px 20px 24px;box-shadow:var(--shadow-lg)}
+  .nav-links.open{display:flex}
+  .nav-links li a {display:inline-flex;min-height:42px;align-items:center}
+  .nav-links a.active::after {bottom:3px}
+  .nav-links li:has(> .nav-cta) {display:list-item;margin-top:9px}
+  .nav-inner .desktop-quote {display:none}
+  .hamburger {display:flex;justify-content:center;width:40px;height:44px}
+  .language-switch {margin-left:auto}
+  .language-switch a {min-height:38px;min-width:44px}
+  .hamburger[aria-expanded=true] span:first-child {transform:translateY(7px) rotate(45deg)}
+  .hamburger[aria-expanded=true] span:nth-child(2){opacity:0}
+  .hamburger[aria-expanded=true] span:last-child {transform:translateY(-7px) rotate(-45deg)}
+}
+@media(max-width:640px) {
+  .nav-inner {gap:9px}
+  .language-switch svg {margin-right:3px}
+  :lang(zh-CN) .catalog-hero p {max-width:100%}
+  .hero-btns a {max-width:100%;overflow-wrap:anywhere}
+  .catalog-list-heading h2 {min-width:0;overflow-wrap:anywhere}
+  .catalog-sort {flex:0 0 auto;max-width:100%}
+  .catalog-sort select {flex:0 0 auto}
+  :lang(zh-CN) .hero h1 {font-size:clamp(27px,7.8vw,35px);line-height:1.32;margin-bottom:16px}
+  :lang(zh-CN) .hero p {font-size:16px;line-height:1.8;text-align:center;text-wrap:balance}
+  :lang(zh-CN) .stat-label {font-size:13px}
+  :lang(zh-CN) .stat-num {font-size:clamp(22px,6.7vw,29px)}
+  :lang(zh-CN) .catalog-hero-links {column-gap:20px;row-gap:8px;margin-bottom:15px;max-width:290px}
+  :lang(zh-CN) .catalog-hero-inner {padding-top:42px;padding-bottom:36px}
+  :lang(zh-CN) .catalog-hero-links a {font-size:14px}
+  :lang(zh-CN) .catalog-hero p {font-size:15px;text-wrap:balance}
+  .footer-bottom {display:flex;flex-wrap:wrap;row-gap:10px}
+}
+@media(max-width:359px){
+  .nav-inner {padding-left:12px;padding-right:6px;gap:5px}
+  .language-switch svg {display:none}
+  .nav-inner .logo {font-size:22px}
+  .catalog-content .product-info,.product-info {padding:10px}
+  .product-moq {overflow-wrap:anywhere}
+  :lang(zh-CN) .product-info h3 {font-size:14px}
+  .variant-options {gap:5px}
+  .variant-option {font-size:13px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){html {scroll-behavior:auto}*,*::before,*::after {transition:none!important;animation:none!important}}
+
+@media(min-width:641px) {
+  :lang(zh-CN) .hero p {text-wrap:balance}
+}
+
+@media(max-width:640px){
+  :lang(zh-CN) .hero .copy-phrase {display:block}
+  :lang(zh-CN) .hero p {font-size:clamp(14px,4.08vw,16px)}
+  :lang(zh-CN) .hero .copy-phrase:last-child {text-wrap:balance}
+}
+
+.nav-inner .hamburger {order:4}
+.nav-inner .nav-links {align-items:center}
+:lang(zh-CN) .ins-detail :is(h1,h2,h3), :lang(zh-CN) .ins-card h2, :lang(zh-CN) .page-header h1 {line-height:1.4;letter-spacing:.01em;text-wrap:balance}
+:lang(zh-CN) :is(.ins-detail,.page-header,.ins-card,.faq-item) p {line-height:1.85;line-break:strict}
+:lang(zh-CN) :is(.ins-breadcrumb,.ins-meta,.ins-category,.ins-card time) {letter-spacing:normal}
+:lang(zh-CN) :is(.ins-detail,.ins-card,.spec-table,.footer-grid) {overflow-wrap:anywhere}
+:lang(zh-CN) :is(.variant-option,.filter-btn,.btn) {letter-spacing:normal}
+:lang(zh-CN) :is(.ins-toc,.ins-card,.ins-detail,.product-detail-info) a {line-break:strict}
+.nav-inner {position:relative}
+.product-card .product-meta:empty {display:none}
+@media(max-width:979px){
+  .nav-inner .nav-links {align-items:stretch}
+  .nav-inner .nav-links .nav-cta {align-self:center}
+}
+@media(max-width:640px){
+  :lang(zh-CN) .page-header h1 {font-size:clamp(25px,7.3vw,34px)}
+  :lang(zh-CN) .page-header p {font-size:15px}
+}
+
+#lightbox.active:has(#photo-caption){flex-direction:column;gap:14px;padding:60px 52px 32px;background:rgba(4,23,42,.93)}
+#lightbox:has(#photo-caption) .lightbox-img{max-width:100%;max-height:calc(100dvh - 160px);min-height:0;background:white;object-fit:contain;touch-action:pan-y pinch-zoom}
+#lightbox [data-move],#lightbox:has(#photo-caption) .lightbox-close{display:grid;place-items:center;border:0;color:#fff;cursor:pointer;width:44px;height:44px;background:#122f47bb;font-size:33px;line-height:1;border-radius:50%;padding:0}
+#lightbox button:focus-visible{outline-color:#fff}
+#lightbox:has(#photo-caption) .lightbox-close{top:10px;right:12px;opacity:1}
+#lightbox [data-move]{position:absolute;top:48%}
+#lightbox [data-move="-1"]{left:10px}
+#lightbox [data-move="1"]{right:10px}
+#photo-caption{font-size:14px;line-height:1.6;color:white;text-align:center}
+@media(max-width:640px){
+  #lightbox.active:has(#photo-caption){padding:55px 8px 76px}
+  #lightbox [data-move]{top:auto;bottom:14px}
+  #lightbox:has(#photo-caption) .lightbox-img{max-height:calc(100dvh - 210px)}
+}
+
+/* These two multi-column sections need to fit screens smaller than their
+   desktop card minimums, including the padding inside each card. */
+@media (max-width: 475px) {
+  body:has(#case-studies) .section > .container > div[style*="minmax(320px"],
+  body:has(#case-studies) .section > .container > div[style*="minmax(300px"] {
+    grid-template-columns:minmax(0,1fr)!important;
+    padding:20px 16px!important;
+    overflow-wrap:anywhere;
+  }
+  body:has(#case-studies) .section > .container > div[style*="minmax(320px"] {gap:22px!important}
+  body:has(#case-studies) .btn {max-width:100%;white-space:normal;text-align:center}
+}
+
+/* Scope markers show the destination even before the product grid is hydrated. */
+[data-english]:not(.product-img-link,.product-name-link,.related-product-card,.accessory-card)::after,
+:is(.related-product-card,.accessory-card)[data-english] h3::after {
+  content:"EN";display:inline-block;vertical-align:middle;font:650 10px/1.35 var(--font);letter-spacing:.02em;
+  padding:1px 4px;border:1px solid currentColor;border-radius:4px;margin-left:.4em;white-space:nowrap;opacity:.86;
+}
+html[lang=ja] {--font:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+html[lang=ja] :is(p,li,h1,h2,h3,.btn) {line-break:strict;letter-spacing:normal}
+html[lang=ja] :is(.hero h1,.section-title,.page-header h1,.product-detail-info h1,.catalog-hero h1) {line-height:1.35;letter-spacing:.01em;text-wrap:balance}
+html[lang=ja] .hero h1 em {display:block}
+html[lang=ja] :is(.hero p,.page-header p,.section-desc,.product-meta) {line-height:1.85}
+html:is([lang=es],[lang=it]) :is(.hero h1,.section-title,.page-header h1,.work-path-card h3,.product-detail-info h1,.case-card h3) {text-wrap:balance}
+html:is([lang=es],[lang=it]) :is(.hero p,.section-desc,.work-path-card p) {text-wrap:pretty}
+html:is([lang=es],[lang=it],[lang=ja]) :is(.btn,.variant-option,.filter-btn,.catalog-sidebar-option) {white-space:normal;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+html:is([lang=es],[lang=it],[lang=ja]) :is(.product-info,.product-moq,.product-detail-info,.spec-table,.footer-grid,.product-comparison,.work-path-card,.related-product-card,.accessory-card) {min-width:0;overflow-wrap:anywhere}
+html:is([lang=es],[lang=it],[lang=ja]) :is(.product-moq,.product-meta,.stat-label) {line-height:1.55}
+html:is([lang=es],[lang=it],[lang=ja]) .product-info h3 {line-height:1.42}
+html:is([lang=es],[lang=it],[lang=ja]) .catalog-category-panel .catalog-top-suboptions {flex-wrap:wrap}
+html:is([lang=es],[lang=it],[lang=ja]) .product-detail-info .spec-table th {width:37%;white-space:normal;line-height:1.4}
+html:is([lang=es],[lang=it],[lang=ja]) .product-detail-info h1 {font-size:clamp(24px,2.35vw,33px);line-height:1.28}
+html:is([lang=es],[lang=it],[lang=ja]) .product-sku {overflow-wrap:anywhere;line-height:1.55}
+html:is([lang=es],[lang=it],[lang=ja]) .form-note {line-height:1.65}
+.buyer-faq {padding:54px 0 60px;background:var(--bg-soft);border-top:1px solid var(--border);color:var(--primary)}
+.buyer-faq>.container {display:grid;grid-template-columns:minmax(185px,1fr) 2.2fr;gap:46px;align-items:start}
+.buyer-faq h2 {font-size:clamp(23px,2.45vw,32px);line-height:1.3;text-wrap:balance;padding-top:12px}
+.buyer-faq details {border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.buyer-faq summary {display:flex;justify-content:space-between;align-items:center;gap:24px;list-style:none;padding:17px 0;font-size:17px;line-height:1.48;cursor:pointer;font-weight:600}
+.buyer-faq summary::-webkit-details-marker {display:none}
+.buyer-faq summary::after {content:"+";color:var(--primary);font:400 24px/1 var(--font);margin-right:4px}
+.buyer-faq details[open] summary::after {content:"−"}
+.buyer-faq details p {color:var(--text);font-size:16px;line-height:1.75;margin:0 32px 20px 0}
+@media(max-width:1119px) and (min-width:980px) {
+  html:is([lang=ja],[lang=es],[lang=it]) .nav-inner {gap:10px;padding-inline:18px}
+  html:is([lang=ja],[lang=es],[lang=it]) .nav-links {gap:14px}
+  html:is([lang=ja],[lang=es],[lang=it]) .nav-inner .desktop-quote {padding-inline:14px}
+}
+@media(max-width:760px){
+  .buyer-faq {padding:32px 0 40px}
+  .buyer-faq>.container {display:block}
+  .buyer-faq h2 {padding-top:0;margin-bottom:12px}
+  .buyer-faq summary {font-size:16px;gap:14px}
+  .buyer-faq details p {font-size:15px;margin-right:8px}
+  .language-list {right:-10px}
+  .language-switch a {min-height:44px}
+  .language-menu summary {min-height:44px;padding:6px 8px;gap:6px}
+  html:is([lang=es],[lang=it],[lang=ja]) .hero h1 {font-size:clamp(28px,7.6vw,37px);line-height:1.22}
+  html:is([lang=es],[lang=it],[lang=ja]) .hero p {font-size:16px;line-height:1.65}
+  html:is([lang=es],[lang=it],[lang=ja]) .catalog-hero h1 {font-size:clamp(29px,8.3vw,40px)}
+  html:is([lang=es],[lang=it],[lang=ja]) .page-header h1 {font-size:clamp(24px,7.1vw,34px)}
+  html:is([lang=es],[lang=it],[lang=ja]) .stat-num {font-size:clamp(21px,6.8vw,29px)}
+  html:is([lang=es],[lang=it],[lang=ja]) .stat-label {font-size:13px}
+  html:is([lang=es],[lang=it],[lang=ja]) .product-info h3 {font-size:15px}
+  html:is([lang=es],[lang=it],[lang=ja]) .product-moq {font-size:13px}
+}
+@media(max-width:480px) {
+  .nav-inner {column-gap:7px}
+  .language-list {max-width:180px}
+  .product-card .btn {max-width:100%;padding-inline:9px}
+}
+@media(max-width:359px) {
+  .language-menu summary {padding-inline:5px}
+  .catalog-list-heading {gap:10px}
+  html:not([lang=en]) .catalog-list-heading h2 {font-size:22px}
+}
+
+/* Show each translated buying comparison as a compact spec list on phones.
+   Keep the native table and its header associations in the HTML. */
+.category-table caption {text-align:center;overflow-wrap:anywhere}
+@media(max-width:700px) {
+  .category-table {overflow:visible}
+  .category-table :is(table,caption,tbody) {display:block;width:100%;min-width:0}
+  .category-table thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  .category-table tr {display:block;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:13px}
+  .category-table tr>th {display:block;background:#edf7fc;border:0;padding:12px 14px;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+  .category-table th a {text-decoration:underline;text-underline-offset:3px}
+  .category-table td {display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:start;gap:12px;line-height:1.5;font-size:14px;padding:10px 14px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+  .category-table td::before {content:attr(data-label);color:var(--text-light);font-size:13px;font-weight:600}
+  .category-table td:last-child {border-bottom:none}
+  html[lang=ja] .catalog-category-panel .catalog-sidebar-option span {text-wrap:balance}
+}

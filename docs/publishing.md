@@ -15,7 +15,7 @@ explicitly changes that fact or image. The checker blocks accidental regressions
 
 Commit the complete reviewed site to GitHub `main`. Cloudflare Git Builds is the
 only production publisher. Its existing `npx wrangler deploy` command invokes
-the checked-in `build.command`, which generates and validates the release first.
+the checked-in `build.command`, which rebuilds privately and verifies the complete reviewed release first.
 Direct local Wrangler production uploads fail the build hook. This is an
 operational guard, not a replacement for controlling Cloudflare account access.
 Do not bypass it with `--no-bundle`, alternate config files or environment spoofing.
@@ -54,3 +54,57 @@ it cannot publish media or submit inquiries. Network failure returns an error;
 check the cover endpoint before approving images. Run a production media baseline
 check after deployment too: cover records should match unless this task explicitly
 approved a media change. Compare both metadata and the visible first image.
+
+## One update for English, Chinese, Japanese, Spanish and Italian
+
+English remains the default. Generate and review all five versions in the same
+change. There is no translation service on the request path. New words require
+real translations. Keep the same catalog identifiers, approved media, contact
+destination and visual styling in every locale.
+
+1. Check the production baseline as above. Edit the English source, the shared
+   catalog or the relevant template. Do not hand-edit generated translations.
+   Keep all product claims tied to confirmed data. Check the affected catalog
+   filters, cards, accessory rules, on-page facts and buyer answers.
+2. Use `content/i18n/zh-CN.json`, `ja.json`, `es.json` and `it.json` for keyed
+   translations. Public prefixes are `/zh/`, `/ja/`, `/es/`, `/it/`. Use
+   `buyer-guide.json` for shared answer templates. Preserve all placeholders.
+   A simple plural quantity can reuse an existing unit. Per-color, per-model,
+   per-carton, conditional and singular terms require their own translations.
+3. Every canonical page needs all five versions. The original 18 pages and the
+   other 82 pages have matching routes, including all catalog entries, guides,
+   articles and the privacy policy. Keep the unprefixed English path in its
+   generator and sitemap. Register a new path under `expanded` in
+   `content/i18n/sync.json` before building. An empty list reuses product facts
+   and the localized `catalog-guide.json` templates for new product pages.
+   Category pages and articles reuse visible questions and answers if present.
+   Pages without verified answers need no FAQ. For other buyer questions, add
+   pairs such as `["Which options are available?", "Confirmed answer."]` and
+   translate each string in the four dictionaries. All pages require localized
+   metadata, structured data and discovery entries. Include text used only by
+   browser controls or after an error in the language dictionaries.
+   Keep entries once added. The original `bilingualBaseline` is a frozen record.
+   Never use it to exempt any page from complete coverage.
+4. Run `python3 tools/build_release.py`. It builds in a temporary folder and
+   checks confirmed records and language consistency before applying generated
+   files. A failure does not replace generated pages. Your source edits remain.
+   For shared buyer templates and priority product SEO, the build
+   prints changed rows in all five languages. Check intent, model, quantities
+   and units, update all affected translations, then set only the matching
+   `reviewedCopy` value to the digest for that reviewed row. This binds the five
+   texts for future edits. Do not mass-refresh digests or change the baseline.
+   Structural checks cannot certify the meaning or fluency of a translation.
+5. Run `python3 tools/test_locale_sync.py`, `python3 tools/build_release.py --check`
+   and `node tools/smoke_site.mjs`. Use the read-only preview above. Verify
+   same-page switches, the English default, translated titles and descriptions,
+   canonical and alternate URLs, product schema, visible FAQ, all five sitemaps
+   and guides. Inspect desktop and phone layouts including shared colors, the
+   WhatsApp button and catalog filters. No real test inquiries.
+6. The pre-review scope check, preview command, GitHub validation and production
+   hook all run the same read-only rebuild. Stale or missing outputs fail even
+   when the compiler could regenerate them. Include generated files and source
+   in one reviewed change. Only after separate release authorization, follow
+   the main-branch flow above. The post-deployment verifier reads every canonical
+   language URL, the five sitemaps and guides, locale scripts and approved images
+   against the reviewed manifest. Index notifications follow verification only.
+   A successful check does not imply search ranking or AI citations.
