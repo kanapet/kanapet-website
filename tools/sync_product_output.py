@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from decimal import Decimal
 from urllib.parse import quote
 
 from category_navigation import category_link, footer_links, model_links, sync_footer
@@ -142,7 +143,168 @@ ACCESSORY_SNIPPETS = {'bird-seed-huller': ('Contact us', 'Source the Bird Seed H
     'hamster-universal-wheel': ('No fixed MOQ; selected with cage order', 'The Universal Wheel (4pcs) set includes two locking and two non-locking casters. {size}. No fixed MOQ. Select this set with your cage order.')}
 
 
+# Only the two independently orderable 650 bird cages share this guide.
+# Other 650 products (for example, the rabbit cage) have different specifications.
+BIRD_650_DOORS = {'bird-650-glass-door': 'Glass', 'bird-650-pet-door': 'PET'}
+
+
+def bird_650_weights(product):
+    """Keep a single catalog weight unqualified. Never copy it to a wire option."""
+    result = []
+    for entry in str(product['gross_weight']).split(';'):
+        label, _, value = entry.rpartition(':')
+        if not re.fullmatch(r'\d+(?:\.\d+)?', value.strip()):
+            raise ValueError(f"Review the 650 gross weight for {product['slug']}")
+        label = label.strip()
+        if label.casefold() == 'wire':
+            label = 'Iron wire'
+        result.append((label, value.strip() + ' kg'))
+    return result
+
+
+def bird_650_facts(product):
+    # Combined minimums were confirmed specifically for these two doors and
+    # these two meshes. A catalog change must not silently carry the terms over.
+    moq = product['moq']
+    wires = {item['name'] for item in product['material_options']}
+    if moq != 100 or wires != {'Iron Wire', '304 Stainless Steel'}:
+        raise ValueError('Review the shared order details for the 650 standard models')
+    return {
+        'Door material': BIRD_650_DOORS[product['slug']],
+        'Cage size': format_size(product['size']).split(' (')[0],
+        'Wire options': ' or '.join(item['name'] for item in product['material_options']),
+        'Net weight': str(product['net_weight']) + ' kg',
+        'Gross weight': ', '.join((label + ' ' + weight).strip()
+                                  for label, weight in bird_650_weights(product)),
+        'Carton size': format_size(product.get('carton_size') or product['meas']).split(' (')[0],
+        'Cages per carton': str(product['pcs_per_ctn']),
+        'Minimum order quantity': format_moq(moq),
+        'Mixed door types': (f'Combine glass and PET door models to reach {moq} cages in total. '
+                             'For example, order 50 of each.'),
+        'Mixed wire materials': ('For the same door type, combine iron wire and 304 stainless steel '
+                                 f'mesh options to reach {moq} cages.'),
+        'Custom order minimum': ('For private labels, logo printing, custom colors or custom packaging, '
+                                 'ask us to confirm the minimum when you request a quote.'),
+    }
+
+
+def bird_650_photo(product, path, fallback):
+    if product.get('slug') not in BIRD_650_DOORS:
+        return fallback
+    if path in ('images/products/bird-650-glass-white-open-top-hero-20261103.jpg',
+                'images/products/excel-bird-650-pet-iron-a7444f69.jpg'):
+        return product['name'] + ' with the top open and a perch'
+    for variant in product.get('image_variants', []):
+        if variant['image'] == path and variant.get('title'):
+            return variant['title']
+    view = {
+        'images/products/gallery/650-pet-scene-1.jpg': 'Open top with perch, angled view',
+        'images/products/gallery/650-pet-scene-2.jpg': 'Open top, front view',
+        'images/products/gallery/650-pet-scene-4.jpg': 'Indoor setup with the top open',
+    }.get(path)
+    return product['name'] + ' — ' + view if view else fallback
+
+
+def bird_650_guide(product, by_slug):
+    current = product['slug']
+    slugs = COMPARISON_BY_SLUG[current]['slugs']
+    if set(slugs) != BIRD_650_DOORS.keys():
+        raise ValueError('Check the 650 door comparison group before publishing')
+    pair = [by_slug[slug] for slug in slugs]
+    cards = []
+    for model in pair:
+        slug = model['slug']
+        door = BIRD_650_DOORS[slug] + ' door'
+        picture = (f'<img src="/{text(model["image"])}" loading="lazy" width="160" height="140" '
+                   f'alt="{text(bird_650_photo(model, model["image"], model["name"]))}">')
+        if current == slug:
+            heading = picture + door + ' <span class="comparison-current" aria-current="page">Current</span>'
+        else:
+            heading = f'<a href="/product/{slug}.html">{picture}{door}</a>'
+        weights = ''.join(
+            f'<dd>{text(weight)}' + (f' <small>{text(label)}</small>' if label else '') + '</dd>'
+            for label, weight in bird_650_weights(model)
+        )
+        cards.append(
+            f'<article data-model="{slug}"><h3>{heading}</h3>'
+            f'<dl><dt>Net weight</dt><dd>{text(model["net_weight"])} kg</dd>'
+            f'<dt>Gross weight</dt>{weights}</dl></article>'
+        )
+
+    facts, other = map(bird_650_facts, pair)
+    shared = ('Cage size', 'Wire options', 'Carton size', 'Cages per carton', 'Minimum order quantity')
+    if any(facts[key] != other[key] for key in shared):
+        raise ValueError('650 specifications differ. Review the shared order details.')
+    labels = {'Minimum order quantity': 'Catalog MOQ'}
+    shared_rows = ''.join(f'<div><dt>{labels.get(key, key)}</dt><dd>{text(facts[key])}</dd></div>' for key in shared)
+    skus = ' / '.join(p.get('sku') or p['id'].upper() for p in pair)
+    doors = ' + '.join(BIRD_650_DOORS[slug] for slug in slugs)
+    inquiry = f'650 {doors} ({skus})'
+    if len(inquiry) > 160:
+        raise ValueError('The 650 pair exceeds the inquiry product field limit')
+    both = quote(inquiry, safe='')
+    label = 'glass' if current == 'bird-650-glass-door' else 'PET'
+    alternate, = (model for model in pair if model['slug'] != current)
+    alternate_label = 'PET' if label == 'glass' else 'glass'
+    delta = Decimal(str(product['net_weight'])) - Decimal(str(alternate['net_weight']))
+    comparison = ''
+    if delta:
+        direction = 'more' if delta > 0 else 'less'
+        comparison = f", {abs(delta)} kg {direction} than the {alternate_label} door model"
+    return f'''    </div>
+    <section id="procurement-guide" aria-labelledby="door-heading">
+      <h2 id="door-heading">Compare 650 bird cages</h2>
+      <div class="door-pair">{''.join(cards)}</div>
+      <h3>Shared specifications</h3>
+      <dl class="door-shared">{shared_rows}</dl>
+      <a class="btn btn-ghost" href="/contact.html?product={both}">Request a Quote for Both</a>
+    </section>
+    <div class="door-order">
+      <h2>Ordering the {label} door model</h2>
+      <p>The {label} door cage weighs {text(product['net_weight'])} kg before packing{comparison}. Both fit the same carton size.</p>
+      <h3 id="order-terms">Standard orders</h3>
+      <ul class="door-mix">
+        <li>{text(facts['Mixed door types'])}</li>
+        <li>{text(facts['Mixed wire materials'])}</li>
+      </ul>
+      <p class="custom-minimum">{text(facts['Custom order minimum'])}</p>
+      <p>Tell us the quantity for each door and wire option and the destination market.</p>
+      <p><a href="/bird-cages.html">All bird cages</a> · <a href="/oem-odm.html">OEM &amp; ODM services</a></p>'''
+
+
+def sync_bird_650(source, product, by_slug):
+    """Replace only the 650 buying guide. Keep the model links and inquiry box intact."""
+    slug = product['slug']
+    if '/css/bird-650.css' not in source:
+        source = source.replace('</head>', '<link rel="stylesheet" href="/css/bird-650.css">\n</head>', 1)
+    jumps = ('<div class="door-shortcuts"><a href="#procurement-guide">Glass vs. PET doors</a>'
+             f'<a href="/contact.html?product={quote(product["name"], safe="")}">Request a Quote</a></div>')
+    source = replace_once(
+        source, r'(<div class="product-sku">.*?</div>)\s*(?:<div class="door-shortcuts">.*?</div>\s*)?'
+        r'(?=<div id="product-image-options">)',
+        lambda m: m[1] + '\n      ' + jumps + '\n', slug + ' ordering shortcuts', re.S,
+    )
+    # Migrate the four repeated template blocks once. Thereafter regenerate the
+    # marked guide only, so a new hand-authored section cannot be swallowed.
+    legacy = (r'<section id="procurement-guide" style="margin:24px 0;">.*?</section>'
+              r'(?:\s*<div style="margin:20px 0;">\s*<h3[^>]*>[^<]+</h3>.*?</div>){4}')
+    region = r'<!-- 650 guide -->.*?<!-- /650 guide -->'
+    guide = '<!-- 650 guide -->\n' + bird_650_guide(product, by_slug) + '\n      <!-- /650 guide -->'
+    return replace_once(
+        source, r'(<table class="spec-table">.*?</table>)\s*(?:' + legacy + '|' + region + r')\s*'
+        r'(?=<section id="product-comparison")',
+        lambda m: m[1] + '\n      ' + guide + '\n      ', slug + ' guide', re.S,
+    )
+
+
 def meta_description(product, category):
+    if product['slug'] in BIRD_650_DOORS:
+        name = PRIORITY[product['slug']]
+        size = format_size(product['size']).split(' (')[0]
+        lead = f"{name} for wholesale, {size}. MOQ from {format_moq(product['moq'])}. "
+        if BIRD_650_DOORS[product['slug']] == 'Glass':
+            return lead + f"Net weight {product['net_weight']} kg. Check carton details and compare the PET door model."
+        return lead + "Compare packed weights for iron wire and 304 stainless steel. Request a quote."
     if product['category'] == 'bird-baths':
         size = format_size(product.get('size'))
         return f"{product['name']} measures {size}. Order wholesale without purchasing a cage. MOQ from {format_moq(product.get('moq'))}."
@@ -209,6 +371,13 @@ def product_schema(product, category):
         ]
     if product.get('expansion_note'):
         schema.setdefault('additionalProperty', []).append({'@type': 'PropertyValue', 'name': 'Tunnel expansion', 'value': product['expansion_note']})
+    if product['slug'] in BIRD_650_DOORS:
+        facts = bird_650_facts(product)
+        schema['description'] = (f"{product['name']} measures {size}. "
+                                 f"Net weight {facts['Net weight']}. Wire options include {facts['Wire options']}.")
+        schema.setdefault('additionalProperty', []).extend(
+            {'@type': 'PropertyValue', 'name': key, 'value': value} for key, value in facts.items()
+        )
     return schema
 
 
@@ -245,6 +414,8 @@ def specs_html(product):
     carton = product.get("carton_size") or product.get("meas")
     if carton:
         add("Carton Size (W×D×H)", format_size(carton))
+    if product.get('slug') in BIRD_650_DOORS:
+        add("Materials", product.get("material"))
     add("Net Weight", product.get("net_weight"), " kg")
     add("Gross Weight", product.get("gross_weight"), " kg")
     add("CBM", product.get("cbm"), " m³")
@@ -269,7 +440,7 @@ def gallery_html(product):
         f'        <div class="product-thumb{" active" if index == 0 else ""}" '
         f'onclick="switchProductImage(this, \'/{text(path)}\')" role="button" tabindex="0" '
         f'onkeydown="if(event.key===\'Enter\'||(this.getAttribute(\'role\')===\'button\'&&event.key===\' \')){{event.preventDefault();this.click();}}">'
-        f'<img src="/{text(path)}" alt="{text(product["name"])} view {index + 1}" loading="lazy"></div>'
+        f'<img src="/{text(path)}" alt="{text(bird_650_photo(product, path, product["name"] + " view " + str(index + 1)))}" loading="lazy"></div>'
         for index, path in enumerate(paths)
     )
     return (
@@ -436,9 +607,14 @@ def sync_page(source, product, categories):
         source = re.sub(r'(<meta name="keywords" content=").*?("\s*/?>)', lambda m: m[1] + keywords + m[2], source, count=1)
         source = source.replace('Explore more products in this category', 'Explore other bird supplies')
     if slug in PRIORITY:
-        title = PRIORITY[slug] + ' Wholesale | KANAPET'
+        title = PRIORITY[slug] + (' for Wholesale | KANAPET' if slug in BIRD_650_DOORS else ' Wholesale | KANAPET')
         source = replace_once(source, r'<title>.*?</title>', lambda m: '<title>' + text(title) + '</title>', slug + ' title')
         source = replace_once(source, r'(<meta property="og:title" content=").*?("\s*/?>)', lambda m: m[1] + text(title) + m[2], slug + ' OG title')
+    if slug in BIRD_650_DOORS:
+        keywords = text(f"{PRIORITY[slug]}, wholesale bird cages, 650 bird cage wire options, KANAPET")
+        source = replace_once(source, r'(<meta name="keywords" content=").*?("\s*/?>)',
+                              lambda m: m[1] + keywords + m[2], slug + ' keywords')
+    elif slug in PRIORITY:
         kind = 'bird' if product['category'] == 'bird-cages' else 'hamster'
         paragraph = ('Compare the door configuration and overall dimensions with other bird cage models. Confirm the required material option and any stand or accessory as separate line items in your quote.' if kind == 'bird' else 'Compare overall dimensions with other transparent and folding hamster cage models. Confirm the included configuration and accessory compatibility before choosing wheels, tunnels or an enclosure.')
         section = '<section id="procurement-guide" style="margin:24px 0;"><h2 style="font-size:20px;">Wholesale ordering guide</h2><p>' + paragraph + '</p><p>Send this model name, order quantity, destination market and any color or packaging requirements. Confirm the final specification, carton arrangement and customization scope with our team.</p><p><a href="/' + kind + '-cages.html">Compare ' + kind + ' cage models</a> · <a href="/oem-odm.html">Explore OEM &amp; ODM services</a> · <a href="/contact.html?product=' + quote(product['name'], safe='') + '">Request a model quote</a></p></section>'
@@ -600,6 +776,8 @@ def sync_page(source, product, categories):
         )
     by_slug = {item['slug']: item for item in categories['_products']}
     source = sync_comparison(source, slug, by_slug)
+    if slug in BIRD_650_DOORS:
+        source = sync_bird_650(source, product, by_slug)
     # Regenerate independently of the same-model configuration table.
     source = re.sub(r'\n *<nav class="model-links"[^>]*>.*?</nav>', '', source, flags=re.S)
     links = model_links(product, by_slug)

@@ -430,6 +430,97 @@ class ComparisonTests(unittest.TestCase):
         self.categories = json.loads((self.public / 'data/categories.json').read_text())
         self.categories['_products'] = self.catalog
 
+    def test_650_buyer_guide_and_quote_targets(self):
+        from urllib.parse import parse_qs, urlsplit
+        from sync_product_output import sync_page
+
+        pair = [p for p in self.catalog if p['slug'] in ('bird-650-glass-door', 'bird-650-pet-door')]
+        self.assertEqual(len(pair), 2)
+        joint_targets = set()
+        for product in pair:
+            source = (self.public / 'product' / (product['slug'] + '.html')).read_text()
+            self.assertEqual(source, sync_page(source, product, self.categories))
+            page = Document(source).root
+            guide, = page.find('section', id='procurement-guide')
+            links = [a.attrs['href'] for a in page.find('a') if a.attrs['href'].startswith('/contact.html?')]
+            values = [parse_qs(urlsplit(url).query)['product'][0] for url in links]
+            self.assertEqual(values.count(product['name']), 2)
+            joint, = (value for value in values if value != product['name'])
+            joint_targets.add(joint)
+            self.assertLessEqual(len(joint), 160)
+            for model in pair:
+                self.assertIn(model['id'].upper(), joint)
+                card, = guide.find('article', **{'data-model': model['slug']})
+                self.assertEqual(card.find('img')[0].attrs['src'], '/' + model['image'])
+                self.assertIn(model['net_weight'] + ' kg', card.text())
+                for value in model['gross_weight'].split(';'):
+                    self.assertIn(value.split(':')[-1].strip() + ' kg', card.text())
+            self.assertEqual(len(guide.find(**{'aria-current': 'page'})), 1)
+            self.assertEqual(len(page.find('a', href='#procurement-guide')), 1)
+            schema = json.loads(page.find('script', id='product-jsonld')[0].text())
+            facts = {prop['name']: prop['value'] for prop in schema['additionalProperty']}
+            self.assertEqual(facts['Door material'], 'Glass' if 'glass' in product['slug'] else 'PET')
+            self.assertNotIn('offers', schema)
+            self.assertIn(facts['Net weight'], guide.text())
+        self.assertEqual(len(joint_targets), 1)
+
+    def test_650_combined_minimums_are_visible_and_match_each_model_schema(self):
+        for door in ('glass', 'pet'):
+            page = Document((self.public / 'product' / f'bird-650-{door}-door.html').read_text()).root
+            order, = page.find('div', **{'class': 'door-order'})
+            mix, = order.find('ul', **{'class': 'door-mix'})
+            doors, mesh = [item.text() for item in mix.find('li')]
+            custom, = order.find('p', **{'class': 'custom-minimum'})
+            self.assertIn('glass and PET door models to reach 100 cages in total', doors)
+            self.assertIn('50 of each', doors)
+            self.assertIn('For the same door type', mesh)
+            self.assertIn('iron wire and 304 stainless steel mesh options to reach 100 cages', mesh)
+            self.assertIn('private labels, logo printing, custom colors or custom packaging', custom.text())
+            self.assertIn('confirm the minimum when you request a quote', custom.text())
+            self.assertNotRegex(custom.text(), r'\d')
+            schema = json.loads(page.find('script', id='product-jsonld')[0].text())
+            values = {p['name']: p['value'] for p in schema['additionalProperty']}
+            self.assertEqual(values['Minimum order quantity'], '100 pcs')
+            self.assertEqual(values['Mixed door types'], doors)
+            self.assertEqual(values['Mixed wire materials'], mesh)
+            self.assertEqual(values['Custom order minimum'], custom.text())
+
+    def test_650_recheck_terms_if_both_products_change_together(self):
+        from sync_product_output import bird_650_guide
+
+        for field, value in [('moq', 120), ('material_options', [{'name': 'Other wire'}])]:
+            pair = {p['slug']: {**p, field: value} for p in self.catalog
+                    if p['slug'] in ('bird-650-glass-door', 'bird-650-pet-door')}
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'shared order details'):
+                bird_650_guide(pair['bird-650-glass-door'], pair)
+
+    def test_650_comparison_tracks_catalog_changes_on_both_pages(self):
+        from sync_product_output import sync_page
+
+        glass = next(p for p in self.catalog if p['slug'] == 'bird-650-glass-door')
+        pet = next(p for p in self.catalog if p['slug'] == 'bird-650-pet-door')
+        pet['gross_weight'] = 'Wire: 8.12; 304 stainless steel: 8.03'
+        glass['net_weight'] = '10.21'
+        for model in (glass, pet):
+            source = (self.public / 'product' / (model['slug'] + '.html')).read_text()
+            page = Document(sync_page(source, model, self.categories)).root
+            guide, = page.find('section', id='procurement-guide')
+            for value in ['8.12 kg', '8.03 kg', '10.21 kg']:
+                self.assertIn(value, guide.text())
+
+    def test_650_only_combines_matching_catalog_fields(self):
+        from sync_product_output import bird_650_guide, bird_650_weights
+
+        lookup = {p['slug']: p for p in self.catalog}
+        pet, glass = (lookup['bird-650-pet-door'], lookup['bird-650-glass-door'])
+        for key, value in [('moq', '80 sets'), ('pcs_per_ctn', '2'), ('size', '64*46*62'),
+                           ('meas', '73*50*21'), ('material_options', [{'name': 'Different wire'}])]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'shared order details'):
+                bird_650_guide(glass, {**lookup, pet['slug']: {**pet, key: value}})
+        with self.assertRaisesRegex(ValueError, 'gross weight'):
+            bird_650_weights({**pet, 'gross_weight': 'Ask first'})
+        self.assertEqual(bird_650_weights({**glass, 'gross_weight': '8.32'}), [('', '8.32 kg')])
+
     def test_rebuilds_truncated_configuration_instead_of_patching_remaining_row(self):
         import re
         from sync_product_output import sync_page
