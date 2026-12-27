@@ -264,28 +264,28 @@ header {
 .core-category-card > img { width: 100%; height: 100%; min-height: 330px; object-fit: cover; object-position: center; }
 .category-links { display: flex; flex-direction: column; gap: 10px; }
 .category-links a, .secondary-category-card span { color: var(--primary); font-size: 14px; font-weight: 700; }
-.category-links a { color: #006a9f; width: fit-content; }
+.category-links a { width: fit-content; }
 .category-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .category-links span { margin-left: 3px; white-space: nowrap; }
-.page-header:has(#breadcrumb) { background: linear-gradient(135deg, #006395, #0075a8); }
-#breadcrumb { opacity: 1 !important; }
-#breadcrumb a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+#breadcrumb a { text-decoration: underline; text-underline-offset: 3px; }
+/* The legacy product.html navigation originally used white links. */
+body:has(#product-navigation) #breadcrumb a { color: #fff; }
 #breadcrumb a:focus-visible, .footer-col a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 #bird-baths { scroll-margin-top: 78px; }
 .range-link, .model-links {
-  border: 1px solid #cfe3ee;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px 20px;
   margin: 20px 0;
-  background: #f3f9fc;
-  color: var(--bg-dark);
+  background: var(--bg-soft);
+  color: var(--text);
 }
 .range-link strong { display: block; margin-bottom: 4px; }
-.range-link a, .model-links a { color: #005f91; font-weight: 650; }
+.range-link a, .model-links a { font-weight: 650; }
 .range-link a { text-decoration: underline; text-underline-offset: 3px; }
 .model-links { grid-column: 1 / -1; margin: 0; }
 .model-links h2 { font-size: 19px; line-height: 1.35; margin: 0; }
-.model-links p { color: #475569; font-size: 14px; margin: 5px 0 0; line-height: 1.55; }
+.model-links p { color: var(--text-light); font-size: 14px; margin: 5px 0 0; line-height: 1.55; }
 .model-links > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
@@ -301,19 +301,19 @@ header {
   line-height: 1.45;
   min-height: 44px;
   padding: 14px;
-  background: #fff;
-  border: 1px solid #d6e5ec;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 .model-links img { flex: 0 0 64px; object-fit: contain; }
 .model-links a > span:last-child { margin-left: auto; }
 .model-links a > span:first-of-type { flex: 1; }
 .model-links a:only-child { justify-content: start; }
-.model-links a:hover { border-color: #0077b3; }
-.model-links small { display: block; color: #475569; font-size: 13px; font-weight: 400; margin-top: 2px; }
+.model-links a:hover { border-color: var(--primary-dark); }
+.model-links small { display: block; color: var(--text-light); font-size: 13px; font-weight: 400; margin-top: 2px; }
 .model-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .category-links a:focus-visible, .range-link a:focus-visible, .model-links a:focus-visible {
-  outline: 3px solid #006b9e;
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
   border-radius: 3px;
 }
@@ -776,17 +776,15 @@ footer {
 /* Product comparisons use their own columns, independent of the two-column specs. */
 .product-comparison { margin: 24px 0; font-size: 14px; line-height: 1.5; }
 .product-comparison h3 { margin: 0 0 12px; font-size: 17px; }
-.product-comparison p { margin: -4px 0 12px; color: #475569; }
+.product-comparison p { margin: -4px 0 12px; color: var(--text-light); }
 .product-comparison a {
   display: inline-block;
   font-weight: 600;
-  color: #006b9e;
   text-decoration: underline;
   text-underline-offset: 3px;
   scroll-margin-block: 90px;
 }
-.product-comparison a:hover { color: var(--bg-dark); }
-.product-comparison a:focus-visible { outline: 3px solid #006b9e; outline-offset: 3px; border-radius: 2px; }
+.product-comparison a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 2px; }
 .comparison-table {
   width: 100%;
   table-layout: fixed;
@@ -801,33 +799,17 @@ footer {
 .comparison-table thead th:first-child { width: 40%; border-top-left-radius: var(--radius); }
 .comparison-table thead th:last-child { width: 23%; border-top-right-radius: var(--radius); }
 .comparison-table tbody th, .comparison-table td { border-top: 1px solid var(--border); }
-.comparison-table tbody th { font-weight: 600; }
-.comparison-table td { color: #37475a; font-variant-numeric: tabular-nums; }
-.comparison-inches { display: block; font-size: 13px; color: #526377; }
-.comparison-table tr:has(.comparison-current) { background: #eff8fc; }
+.comparison-table tbody th { color: var(--text-light); font-weight: 600; }
+.comparison-table td { color: var(--text-light); font-variant-numeric: tabular-nums; }
+.comparison-inches { display: block; font-size: 13px; }
+.comparison-table tr:has(.comparison-current) { background: var(--bg-soft); }
 .comparison-current {
   display: inline-block;
   padding: 1px 7px;
   border-radius: 5px;
-  background: #d5edf9;
-  color: #005781;
+  color: var(--primary);
   font-size: 12px;
   font-weight: 600;
-}
-
-/* Put chat beside the collapsed menu so it cannot obscure a model or MOQ. */
-@media (max-width: 640px) {
-  body:has(.product-comparison) .whatsapp-float {
-    top: 12px;
-    right: 70px;
-    bottom: auto;
-    width: 44px;
-    height: 44px;
-    z-index: 1001;
-    background: #087349;
-    box-shadow: none;
-  }
-  body:has(.product-comparison) .whatsapp-float svg { width: 25px; height: 25px; }
 }
 
 @media (max-width: 540px) {
@@ -847,7 +829,7 @@ footer {
   .comparison-table td::before {
     display: block;
     content: attr(data-label);
-    color: #526377;
+    color: var(--text-light);
     font-size: 12px;
     font-weight: 600;
   }
