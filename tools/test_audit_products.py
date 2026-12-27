@@ -303,6 +303,78 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn(f'{total} products ', cta.find('p')[0].text())
                 self.assertEqual(cta.find('a')[0].attrs['href'].lstrip('/'), 'products.html')
 
+    def test_navigation_matches_real_collections_and_preserves_filters(self):
+        pages = ('bird-cages', 'hamster-cages', 'bird-supplies', 'hamster-supplies',
+                 'rabbit-guinea-pig-cages', 'cat-products', 'turtle-tanks')
+        targets = {}
+        for page in pages:
+            doc = Document((self.public / (page + '.html')).read_text()).root
+            for card in doc.find('div', **{'class': 'product-card'}):
+                href = card.find('a')[0].attrs['href']
+                self.assertNotIn(href, targets)
+                targets[href] = '/' + page + '.html'
+        filters = {'bird-travel': '?cat=bird-travel', 'smart-pet-products': '?cat=smart-pet-products',
+                   'hay-rack': '?group=rabbits-guinea-pigs', 'hamster-70-reptile-fine-mesh': '?group=reptile'}
+        for product in self.products:
+            slug = product['slug']
+            with self.subTest(slug=slug):
+                path = f'/product/{slug}.html'
+                doc = Document((self.public / path.lstrip('/')).read_text()).root
+                target = targets.get(path)
+                if not target:
+                    target = '/products.html' + filters.get(slug, filters.get(product['category']))
+                if product['category'] == 'bird-baths':
+                    target += '#bird-baths'
+                crumb, = doc.find(id='breadcrumb')
+                items = strict_json(doc.find(id='breadcrumb-jsonld')[0].text())['itemListElement']
+                self.assertEqual([a.attrs.get('href') for a in crumb.find('a')], ['/', '/products.html', target])
+                self.assertEqual([a['item'] for a in items], [SITE + u for u in ['/', '/products.html', target, path]])
+                self.assertEqual([a.text() for a in crumb.find('a')], [i['name'] for i in items[:-1]])
+                if '#' in target:
+                    page, anchor = target.split('#')
+                    self.assertEqual(len(Document((self.public / page[1:]).read_text()).root.find(id=anchor)), 1)
+
+    def test_home_and_footer_use_collection_pages(self):
+        doc = Document((self.public / 'index.html').read_text()).root
+        links = [a.attrs['href'].lstrip('/') for block in doc.find('div', **{'class': 'category-links'})
+                 for a in block.find('a')]
+        self.assertEqual(links, ['bird-cages.html', 'bird-supplies.html', 'hamster-cages.html', 'hamster-supplies.html'])
+        cta, = [a for a in doc.find('a') if 'Explore Transparent Cages' in a.text()]
+        self.assertEqual(cta.attrs['href'].lstrip('/'), 'hamster-cages.html')
+        catalog = Document((self.public / 'products.html').read_text()).root
+        expected = [a.attrs['href'].lstrip('/') for a in catalog.find('nav', **{'class': 'catalog-hero-links'})[0].find('a')]
+        self.assertEqual(len(set(expected)), 7)
+        for file in self.public.rglob('*.html'):
+            for footer in Document(file.read_text()).root.find('footer'):
+                with self.subTest(file=file):
+                    products = footer.find('div', **{'class': 'footer-col'})[0]
+                    self.assertEqual([a.attrs['href'].lstrip('/') for a in products.find('a')], expected)
+
+    def test_model_links_use_supported_ordering_relationships(self):
+        def links(slug):
+            doc = Document((self.public / 'product' / (slug+'.html')).read_text()).root
+            self.assertFalse(doc.find('div', **{'class': 'compatible-accessories-section'}))
+            region, = doc.find('nav', **{'class': 'model-links'})
+            urls = [a.attrs['href'] for a in region.find('a')]
+            self.assertTrue(urls)
+            self.assertEqual(len(urls), len(set(urls)))
+            self.assertNotIn('/product/'+slug+'.html', urls)
+            return {u.split('/')[-1].removesuffix('.html') for u in urls}
+        expected = {
+            'hamster-pipe-set-43': ['hamster-43-cage'],
+            'hamster-pipe-set-62': ['hamster-62-cage'],
+            'hamster-wheel-adapter': ['hamster-62-cage', 'hamster-75-cage'],
+            'hamster-70-bottom-mesh': ['hamster-70-folding-low', 'hamster-70-folding-high'],
+            'hamster-multifunction-wall-mount': ['hamster-43-cage', 'hamster-62-cage', 'hamster-75-cage'],
+        }
+        for item, models in expected.items():
+            self.assertEqual(links(item), set(models))
+            for model in models:
+                self.assertIn(item, links(model))
+        for model in ('hamster-75-cage', 'hamster-70-folding-low', 'hamster-70-folding-high', 'hamster-external-enclosure'):
+            self.assertFalse(any('pipe' in s or 'tube' in s for s in links(model)))
+        self.assertNotIn('hamster-70-reptile-fine-mesh', links('hamster-70-bottom-mesh'))
+
     def test_bird_baths_are_listed_and_ordered_independently(self):
         slugs = ['bird-bathroom-small', 'bird-space-bathroom-regular', 'bird-space-bathroom-grate']
         listings = [Document((self.public / name).read_text()).root
@@ -333,7 +405,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(strict_json(detail.find(id='product-jsonld')[0].text())['category'], 'Bird Baths')
         crumb = strict_json(detail.find(id='breadcrumb-jsonld')[0].text())['itemListElement'][-2]
         self.assertEqual(crumb['name'], 'Bird Baths')
-        self.assertEqual(crumb['item'], SITE + '/products.html?cat=bird-baths')
+        self.assertEqual(crumb['item'], SITE + '/bird-supplies.html#bird-baths')
         for key in ('description', 'keywords'):
             self.assertNotIn('bird cage accessories', detail.find('meta', name=key)[0].attrs['content'].lower())
 

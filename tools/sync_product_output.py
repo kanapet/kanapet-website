@@ -14,6 +14,8 @@ import re
 import sys
 from urllib.parse import quote
 
+from category_navigation import category_link, footer_links, model_links, sync_footer
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
@@ -212,10 +214,11 @@ def product_schema(product, category):
 
 def breadcrumb_schema(product, category):
     slug = product["slug"]
+    label, href = category_link(product, category)
     items = [
         ("Home", f"{SITE}/"),
         ("Products", f"{SITE}/products.html"),
-        (category, f"{SITE}/products.html?cat={product['category']}"),
+        (label, SITE + href),
         (product["name"], f"{SITE}/product/{slug}.html"),
     ]
     return {
@@ -417,8 +420,11 @@ def sync_page(source, product, categories):
         source = re.sub(accessory_pattern, lambda m: m[1] + text(product['accessories']) + m[2], source, flags=re.DOTALL)
     else:
         source = re.sub(r'<div style="margin:20px 0;">\s*<h3[^>]*>Included Accessories</h3>\s*<p[^>]*>.*?</p>\s*</div>', '', source, flags=re.DOTALL)
-    category_query = 'group=reptile' if product['id'] == 'hamster-70-reptile-fine-mesh' else 'group=rabbits-guinea-pigs' if product['id'] == 'hay-rack' else 'cat=' + text(product['category'])
-    source = re.sub(r'(<div[^>]*id="breadcrumb"[^>]*>).*?(</div>)', lambda m: m[1] + '<a href="/">Home</a> / <a href="/products.html">Products</a> / <a href="/products.html?' + category_query + '">' + text(product.get('display_category', category)) + '</a> / ' + text(product['name']) + m[2], source, count=1, flags=re.DOTALL)
+    label, href = category_link(product, category)
+    trail = ('<a href="/">Home</a> / <a href="/products.html">Products</a> / '
+             f'<a href="{text(href)}">{text(label)}</a> / ' + text(product['name']))
+    source = replace_once(source, r'(<div[^>]*id="breadcrumb"[^>]*>).*?(</div>)',
+                          lambda m: m[1] + trail + m[2], slug + ' breadcrumb', re.S)
     source = re.sub(r'(<div class="product-detail-info">\s*<div[^>]*>).*?(</div>)', lambda m: m[1] + text(product.get('display_category', category)) + m[2], source, count=1, flags=re.DOTALL)
     description = meta_description(product, category)
     escaped_description = text(description)
@@ -594,6 +600,14 @@ def sync_page(source, product, categories):
         )
     by_slug = {item['slug']: item for item in categories['_products']}
     source = sync_comparison(source, slug, by_slug)
+    # Regenerate independently of the same-model configuration table.
+    source = re.sub(r'\n *<nav class="model-links"[^>]*>.*?</nav>', '', source, flags=re.S)
+    links = model_links(product, by_slug)
+    if links:
+        # Keep the quotation path before extra browsing choices, even on mobile.
+        after_info = r'<div class="inquiry-box">(?:(?!</section>).)*?</div>\s*</div>\s*</div>'
+        source = replace_once(source, after_info, lambda m: m[0] + '\n    ' + links,
+                              slug + ' ordering links', re.S)
 
     def refresh_related_card(match):
         card = match.group()
@@ -788,17 +802,31 @@ def build_outputs():
     # small payload on product.html only, separate from the product data.
     legacy_path = PUBLIC / "product.html"
     legacy = sync_catalog_cta(legacy_path.read_text(encoding="utf-8"), len(listed))
+    by_slug = {p['slug']: p for p in products}
+    navigation = {
+        p['slug']: [*category_link(p, categories[p['category']]['name']), model_links(p, by_slug)]
+        for p in products
+    }
+    nav_json = compact_json(navigation).replace('<', r'\u003c')
+    legacy = re.sub(r'<script type="application/json" id="product-navigation">[^<]*</script>\s*', '', legacy)
     payload = compact_json(COMPARISONS).replace("<", r"\u003c")
     outputs[legacy_path] = replace_once(
         legacy,
         r'(?:<script type="application/json" id="product-comparison-groups">[^<]*</script>\s*)?'
         r'(?=<script src="js/data\.js[?"])',
-        lambda m: '<script type="application/json" id="product-comparison-groups">' + payload + '</script>\n',
+        lambda m: ('<script type="application/json" id="product-navigation">' + nav_json + '</script>\n'
+                   '<script type="application/json" id="product-comparison-groups">' + payload + '</script>\n'),
         "legacy comparison groups",
     )
 
     products_path = PUBLIC / "products.html"
     outputs[products_path] = sync_catalog(products_path.read_text(encoding="utf-8"), listed, categories)
+
+    # All generated collections and Insights reuse either products.html or the homepage.
+    links = footer_links(outputs[products_path])
+    for path in [*outputs, *(PUBLIC / name for name in ('contact.html', 'factory.html', 'oem-odm.html', 'privacy.html'))]:
+        source = outputs[path] if path in outputs else path.read_text(encoding='utf-8')
+        outputs[path] = sync_footer(source, links)
 
     llms_path = PUBLIC / "llms.txt"
     source = llms_path.read_text(encoding="utf-8")

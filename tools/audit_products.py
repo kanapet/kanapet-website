@@ -11,6 +11,8 @@ import sys
 from urllib.parse import unquote, urlparse
 import xml.etree.ElementTree as ET
 
+from category_navigation import category_link
+
 SITE = 'https://www.kanapet.com'
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
@@ -475,8 +477,14 @@ class Audit:
             elif [i.get('position') for i in items] != list(range(1, len(items) + 1)) or items[-1].get('item') != url or items[-1].get('name') != p['name']:
                 self.issue('LD_BREADCRUMB', path, 'breadcrumb positions or final product identity disagree')
             else:
-                expected_urls = [SITE + '/', SITE + '/products.html',
-                                 SITE + '/products.html?cat=' + p['category'], url]
+                label, href = category_link(p, categories[p['category']]['name'])
+                expected_urls = [SITE + '/', SITE + '/products.html', SITE + href, url]
+                if len(items) > 2 and items[2].get('name') != label:
+                    self.issue('LD_BREADCRUMB', path, 'breadcrumb category label disagrees')
+                for trail in doc.find(id='breadcrumb'):
+                    visible = [(a.attrs.get('href'), normalized(a.text())) for a in trail.find('a')]
+                    if visible != [('/', 'Home'), ('/products.html', 'Products'), (href, label)]:
+                        self.issue('LD_BREADCRUMB', path, 'visible breadcrumb differs from structured data')
                 if [i.get('item') for i in items] != expected_urls or any(i.get('@type') != 'ListItem' or not i.get('name') for i in items):
                     self.issue('LD_BREADCRUMB', path, 'breadcrumb hierarchy differs from product category/path')
 

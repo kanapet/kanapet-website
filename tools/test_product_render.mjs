@@ -7,8 +7,12 @@ const source = readFileSync(new URL('../public/js/main.js', import.meta.url), 'u
 const catalog = JSON.parse(readFileSync(new URL('../public/data/products.json', import.meta.url), 'utf8'));
 const categories = JSON.parse(readFileSync(new URL('../public/data/categories.json', import.meta.url), 'utf8'));
 
-function render(product, items = [product], groupData = null) {
+function render(product, items = [product], groupData = null, navigation = null) {
   const nodes = new Map([['product-detail', { innerHTML: '' }]]);
+  if (navigation) {
+    nodes.set('breadcrumb', { innerHTML: '' });
+    nodes.set('product-navigation', { textContent: navigation });
+  }
   if (groupData) nodes.set('product-comparison-groups', { textContent: groupData });
   const context = vm.createContext({
     URLSearchParams, console, items, fixtureCategories: categories,
@@ -55,11 +59,26 @@ console.log('Product renderer regression checks passed');
 // products with no series, a shared but misleading series, and ID/slug aliases.
 const legacyPage = readFileSync(new URL('../public/product.html', import.meta.url), 'utf8');
 const groupData = legacyPage.match(/<script [^>]*id="product-comparison-groups">([^<]*)<\/script>/)[1];
+const navData = legacyPage.match(/<script [^>]*id="product-navigation">([^<]*)<\/script>/)[1];
+const modelLinks = html => html.match(/<nav class="model-links".*?<\/nav>/g) || [];
 const comparison = html => html.match(/<section id="product-comparison"[^>]*>[\s\S]*?<\/section>/g)
   ?.map(block => block.replace(/>\s+</g, '><')) || [];
 for (const product of catalog) {
   const page = readFileSync(new URL('../public/product/' + product.slug + '.html', import.meta.url), 'utf8');
-  const legacy = render(product, catalog, groupData).get('product-detail').innerHTML;
+  const result = render(product, catalog, groupData, navData);
+  const legacy = result.get('product-detail').innerHTML;
+  const crumb = page.match(/<div [^>]*id="breadcrumb"[^>]*>(.*?)<\/div>/)[1];
+  assert.equal(result.get('breadcrumb').innerHTML, crumb, product.slug + ' breadcrumb');
+  assert.deepEqual(modelLinks(legacy), modelLinks(page), product.slug + ' model links');
+  for (const source of [legacy, page]) {
+    if (product.category === 'hamster-cages') {
+      assert.equal(modelLinks(source).length, 1, product.slug);
+      assert.ok(!source.includes('class="compatible-accessories-section"'), product.slug);
+    }
+    if (modelLinks(source).length) {
+      assert.ok(source.indexOf('class="inquiry-box"') < source.indexOf('class="model-links"'), product.slug);
+    }
+  }
   assert.deepEqual(comparison(legacy), comparison(page), product.slug);
   assert.ok(!legacy.includes('class="spec-table" style="font-size:13px;"'), product.slug);
 }

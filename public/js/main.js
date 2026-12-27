@@ -530,10 +530,14 @@ function renderProductDetail() {
   };
   jsonLd.textContent = JSON.stringify(productJsonLd);
   
-  // Update breadcrumb
+  // Use the same collection and order links as the canonical product pages.
+  const nav = document.getElementById('product-navigation');
+  const [crumbName, crumbHref, modelLinks = ''] = (nav && JSON.parse(nav.textContent)[p.slug])
+    || [catName, '/products.html?cat=' + encodeURIComponent(p.category)];
   const breadcrumb = document.getElementById('breadcrumb');
   if (breadcrumb) {
-    breadcrumb.innerHTML = `<a href="index.html" style="color:#fff;">Home</a> / <a href="products.html" style="color:#fff;">Products</a> / <a href="products.html?cat=${p.category}" style="color:#fff;">${catName}</a> / ${p.name}`;
+    breadcrumb.innerHTML = '<a href="/">Home</a> / <a href="/products.html">Products</a> / '
+      + `<a href="${escapeProductText(crumbHref)}">${escapeProductText(crumbName)}</a> / ${escapeProductText(p.name)}`;
   }
   
   // Generate product description based on category
@@ -682,6 +686,7 @@ function renderProductDetail() {
         </div>
       </div>
     </div>
+    ${modelLinks}
     ${renderCompatibleAccessories(p)}
   `;
   
@@ -767,11 +772,10 @@ function renderRelatedProducts(product) {
 
 // Render compatible accessories section for cage products
 function renderCompatibleAccessories(product) {
-  // Only show for cage products
+  // Hamster models use explicit order links. Generic tubes do not fit every cage.
   const accessoryCategory = {
     'bird-cages': 'bird-accessories',
-    'bird-travel': 'bird-accessories',
-    'hamster-cages': 'hamster-accessories'
+    'bird-travel': 'bird-accessories'
   }[product.category];
   if (!accessoryCategory) return '';
   

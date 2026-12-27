@@ -22,7 +22,7 @@ let changed=0;
 for(const product of catalog) {
   context.fixture=product;
   let output=vm.runInContext('renderCompatibleAccessories(fixture)',context);
-  const expected={'bird-cages':'bird-accessories','bird-travel':'bird-accessories','hamster-cages':'hamster-accessories'}[product.category];
+  const expected={'bird-cages':'bird-accessories','bird-travel':'bird-accessories'}[product.category];
   const slugs=[...output.matchAll(/\/product\/([^']+)\.html/g)].map(m=>m[1]);
   for(const slug of slugs) {
     const acc=catalog.find(p=>p.slug===slug);
@@ -36,6 +36,9 @@ for(const product of catalog) {
   const file=resolve(root,`public/product/${product.slug}.html`);
   let html=readFileSync(file,'utf8');
   const original=html;
+  if (product.category==='hamster-cages') {
+    assert.ok(html.includes('<nav class="model-links"'), 'Generate model links before syncing '+product.slug);
+  }
   const at=html.indexOf('<div class="compatible-accessories-section">');
   if(at>=0){const b=bounds(html,at);html=html.slice(0,b.start)+output+html.slice(b.end);}
   else if(output){const match=/<div\b[^>]*id="product-detail"[^>]*>/.exec(html);assert.ok(match);const b=bounds(html,match.index);html=html.slice(0,b.close)+output+html.slice(b.close);}

@@ -39,7 +39,8 @@ def build():
    note='<p>Some products in this group are model-specific. Confirm compatibility and whether they are ordered separately before purchasing.</p>' if dedicated else ''
    display=copy.deepcopy(items)
    for p in display:p.pop('accessory_type',None)
-   sections.append(f'<section class="section bird-supply-group" data-group="{i}"><div class="container"><h2>{E(label)}</h2>{note}<div class="products-grid">{catalog_cards(display,cs)}</div></div></section>')
+   anchor = ' id="bird-baths"' if items[0]['category'] == 'bird-baths' else ''
+   sections.append(f'<section{anchor} class="section bird-supply-group" data-group="{i}"><div class="container"><h2>{E(label)}</h2>{note}<div class="products-grid">{catalog_cards(display,cs)}</div></div></section>')
   name=kind.title();url='https://www.kanapet.com/'+kind+'-supplies.html';title=f'Wholesale {name} Supplies & Accessories | KANAPET'
   desc=f'Explore KANAPET {kind} supplies by product type. Compare existing models, dimensions and MOQ, and confirm compatibility and packaging for wholesale orders.'
   ordered=[item for items in groups.values() for item in items]
