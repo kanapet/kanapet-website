@@ -200,6 +200,9 @@ def run():
         for tag, entries in tags.items():
             for item in entries:
                 refs=[item[k] for k in ('src','poster','href','data-src') if item.get(k)]
+                # Local responsive candidates need the same release checks as the fallback src.
+                if tag in ('img','source') and item.get('srcset') and 'data:' not in item['srcset']:
+                    refs.extend(part.split()[0] for part in item['srcset'].split(',') if part.strip())
                 refs.extend(re.findall(r"window\.location\.href='(.*?)'",item.get('onclick','')))
                 if item.get('property')=='og:image':
                     refs.append(item['content'])
