@@ -973,6 +973,11 @@ def llms_catalog(products, categories):
                     facts.append(product[key])
             if product.get('sold_separately'):
                 facts.append('Sold separately.')
+            if product["slug"] in BIRD_650_DOORS:
+                order = bird_650_facts(product)
+                facts[-1] += ". Standard orders: " + " ".join(
+                    order[key] for key in ("Mixed door types", "Mixed wire materials", "Custom order minimum")
+                )
             lines.append(
                 f"- [{product['name']}]({SITE}/product/{product['slug']}.html) — " + ", ".join(facts)
             )

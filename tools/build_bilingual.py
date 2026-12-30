@@ -479,6 +479,12 @@ def language_index(code, localized, entries):
                 summary = ('' if code in ('zh','ja') else ' ').join(answers)
         else:
             summary = html.unescape(re.search(r'<meta name="description" content="(.*?)"', source)[1])
+        if Path(path).stem in BIRD_650_DOORS:
+            block = re.search(r'<ul class="door-mix">(.*?)</ul>\s*<p class="custom-minimum">(.*?)</p>', source, re.S)
+            if not block or block[1].count('<li>') != 2:
+                raise ValueError(f'Missing 650 order terms for {code} {path}')
+            terms = re.findall(r'<li>(.*?)</li>', block[1], re.S) + [block[2]]
+            summary = ('' if code in ('zh', 'ja') else ' ').join([summary, *map(text, terms)])
         lines.append(f'- [{title}]({SITE}{root}{path}) — {summary}')
     return '\n'.join(lines) + '\n'
 

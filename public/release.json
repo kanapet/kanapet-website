@@ -30,7 +30,7 @@
     "es/insights/inside-kanapet-booth-cips-2026/index.html": "4b884bf866b1269c16ef74c23c9a50fb90d2795ba776d5362fa4cd1aa36d6aff",
     "es/insights/jupiter-joy-pet-fair-asia-2026/index.html": "86b38f7b06d328108e65b764141277d34ab07e0f1317769e8fcb8e7e58794652",
     "es/insights/kanapet-cips-2026-guangzhou/index.html": "11146faf383cad5e32827e3a9980d9140f2850bcb80c83694d71f4781c688281",
-    "es/llms.txt": "b83a2dbc267480a40a61de9d0953a10517f9e75605d3cd884eb58c1f9b97f177",
+    "es/llms.txt": "58bb35e279ee88fb67adeb32edd5cda24ab62cc777b455d09a1d0194a8c8c9d4",
     "es/oem-odm.html": "69a56ea5e00b28ac0b0c0ba67834fbe564d0351d7e313a0a2b6a56f45ea36ad5",
     "es/privacy.html": "d818a09accb2cba27ac5a41dd85d069d7fd71c7bf1176dc0a90e4dc9dd9b93b0",
     "es/product/bird-130ml-kettle.html": "447de792c7b5d908e65e96e3311f04ad93af77a239dad3708540a54185c98829",
@@ -1139,7 +1139,7 @@
     "it/insights/inside-kanapet-booth-cips-2026/index.html": "8cd85d8ef62d3f8dce5dc9a655c83a9c5df6474557c5da91f682ce428f4873aa",
     "it/insights/jupiter-joy-pet-fair-asia-2026/index.html": "1ff2969a5ad481c156f0e789f868c5b0d22ea2ce43df7003f6c85fc58e56cc81",
     "it/insights/kanapet-cips-2026-guangzhou/index.html": "88e30d115fde5fd1ef111ce1429bbbfc5e87334a215b68ab7595dec4d1a207c2",
-    "it/llms.txt": "34bbcbe35cea73e49676fc2de52f4f6c74483a05f4564b4c9386d25af70af9c3",
+    "it/llms.txt": "c6620c113c2a6fd71d84331fdd3370cf049b627823704b790404a63a6a7d344f",
     "it/oem-odm.html": "1ac66ea3cfa64b07523aba71f4c72537deca8de36f126f41036f21ef0c035589",
     "it/privacy.html": "4cece3e49e3e9f95a4b0ae85d72562dd133262903b4665ea218a510c849b60e6",
     "it/product/bird-130ml-kettle.html": "6f1c40bf585f26631f86062bb0461248625aa6a24b05a529d2cfdbbec80add64",
@@ -1242,7 +1242,7 @@
     "ja/insights/inside-kanapet-booth-cips-2026/index.html": "2f57b90ec8faf453572c1def8dc0e6f342921b23c1a3c70f295272bca46ae5f9",
     "ja/insights/jupiter-joy-pet-fair-asia-2026/index.html": "c8f89c5100d8b78e8bd72708840ba4c27ca3d4652b6faf5635f511248b414f1e",
     "ja/insights/kanapet-cips-2026-guangzhou/index.html": "ec38337e51d8dddde55c588ddedcf041773c04fcbb1f3410067035b9c8033c7f",
-    "ja/llms.txt": "785d90087cb56767574ed0311c7a4750d2850e8af33d4ab647930c6e05b2dfe5",
+    "ja/llms.txt": "3d19220643b69679a6a2ba18f7b9f989bab99c7c1a5b5ac166bc2a1e9084c612",
     "ja/oem-odm.html": "b6e114fd8461cde476f6213eadf4f28f5502de66e92e3a177d50498109b3cb7c",
     "ja/privacy.html": "ed107c9dec5699f267fabd98af32ac30a011d88cdbc296163a3664ce4ed9d674",
     "ja/product/bird-130ml-kettle.html": "2b0292ad08c09fd1fd98b1ca429efd5cf4072a97de45172268da8df623f72f6c",
@@ -1340,7 +1340,7 @@
     "js/product-media.js": "1ee06d95471b20c62ee91eba91f4ae79811427d4dc392f34d6b06f1aef1753d1",
     "js/videos.js": "c3741c0fbd1efdb3c1de79ed890ce0e43499a5e4ab50b27668e604d29d9c3f24",
     "js/zh-CN.js": "e53358e66a2ac25d46e561e847964a358a6ca3d1d0f591434e276f3453b4765e",
-    "llms.txt": "a150aaf488b98c769f115b313598b3d4fe9533d9dbf0b095cd5d7b3f103ec9de",
+    "llms.txt": "f667268dc4d3650e1a1f3c163d194dec4ae03f0e0f5d71c04b353c8f68c9f998",
     "oem-odm.html": "98b1cea3412079a880996a724c4698798be7210ee5b4030bfd58598f6fdd6d3c",
     "privacy.html": "6f5da402b9256d644ba27a418b5cd2e96c2f3ed080aa792701611466ed6300a2",
     "product.html": "7a58eb54260e3a5d88f73867ccd5430a48702a2f0cf40a19eca8fc9718c8e3f0",
@@ -1446,7 +1446,7 @@
     "zh/insights/inside-kanapet-booth-cips-2026/index.html": "7a8e97c7d6f8ec700087334e1266256c67cb0a87ef6ee299faad82cbbe910950",
     "zh/insights/jupiter-joy-pet-fair-asia-2026/index.html": "48e15d9988fa3135a7e3c2d3177e953b0762f766aea5198fb39a32b98e4f432f",
     "zh/insights/kanapet-cips-2026-guangzhou/index.html": "45e6b469a6601d46bb6f210ff07bfb97852b71d60e8fcbee4132b9e641b11a7f",
-    "zh/llms.txt": "97679c187b720ffc736204a9ece08c9b0f60ee66d5dd2e8c62c13ebd97e8d3a7",
+    "zh/llms.txt": "8f3810e261c56a794300ddc9812012af0823692e1481f53f3142fba8bbe3f9e4",
     "zh/oem-odm.html": "3d19cf34b9254113da7eaa0b65b7acc37d4bcc8c5b8e6aa68f09d57a1feb5dc0",
     "zh/privacy.html": "8f458ecfcfa39c083d344416d4959ab71b605a202e9ae6ef2894bac2accc185c",
     "zh/product.html": "fe6113d1c15ab5477e66e47ada2d7216db5347d5c71fe6b93a081278b983e793",
@@ -1536,5 +1536,5 @@
     "zh/sitemap.xml": "6d713bfe5ec0dc0dd9bffc6e26532fb21ad2fe8c0db7573a53aeb33413a4d25c",
     "zh/turtle-tanks.html": "11913c9f8c2ec1147f8d50af410d1fe314d1b1f5d5d6c57d878c523ad49f487b"
   },
-  "id": "2a2f46c1570bbb7c"
+  "id": "931f6a02ba12b0f8"
 }
