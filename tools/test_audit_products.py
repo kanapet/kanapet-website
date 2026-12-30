@@ -228,6 +228,33 @@ class ProductAuditTests(unittest.TestCase):
         (self.pub / 'insights/index.html').unlink()
         self.assertIn('SITEMAP_URL', self.codes())
 
+    def test_accessory_summary_requires_the_actual_order_terms_and_material(self):
+        cases = [
+            ('bird-seed-huller', 'Contact us', 'ABS+PET', 'ABS and PET',
+             'Contact us for the minimum order quantity.'),
+            ('hamster-70-bottom-mesh', 'Selected with cage order', 'Powder-Coated Wire', 'powder-coated wire',
+             'Select the grille with your cage order.'),
+            ('hamster-wheel-adapter', 'Selected with cage order', 'ABS', 'ABS',
+             'Select this set with your cage order.'),
+            ('hamster-universal-wheel', 'No fixed MOQ; selected with cage order', 'ABS', 'ABS',
+             'No fixed MOQ. Select this set with your cage order. Material: ABS.'),
+        ]
+        for slug, minimum, material, visible, terms in cases:
+            with self.subTest(slug=slug):
+                product = dict(self.p, slug=slug, moq=minimum, material=material)
+                prefix = f"- [{product['name']}]({SITE}/product/{slug}.html) — {self.size}. "
+                good = prefix + ('' if 'Material:' in terms else visible + '. ') + terms
+                def check(line):
+                    self.write('llms.txt', line)
+                    audit = Audit(self.root)
+                    audit.discovery([product])
+                    return {i['code'] for i in audit.issues if i['code'].startswith('LLMS_')}
+                self.assertEqual(check(good), set())
+                self.assertIn('LLMS_MOQ', check(good.replace(terms, 'MOQ 100 pcs.')))
+                self.assertIn('LLMS_MOQ', check(good.replace(prefix, prefix + 'MOQ 100 pcs. ')))
+                self.assertIn('LLMS_MATERIAL', check(good.replace(visible, 'Steel')))
+                self.assertIn('LLMS_SIZE', check(good.replace(self.size, '')))
+
     def test_catalog_and_llms_drift(self):
         self.write('products.html', '<div></div>')
         self.write('llms.txt', f'- [Wrong]({self.url}) — size wrong, MOQ 100 pcs, ABS')
@@ -383,6 +410,15 @@ class CatalogTests(unittest.TestCase):
         for model in ('hamster-75-cage', 'hamster-70-folding-low', 'hamster-70-folding-high', 'hamster-external-enclosure'):
             self.assertFalse(any('pipe' in s or 'tube' in s for s in links(model)))
         self.assertNotIn('hamster-70-reptile-fine-mesh', links('hamster-70-bottom-mesh'))
+        self.assertEqual(links('travel-feeding-set'), {'bird-travel-23', 'bird-travel-26', 'bird-travel-30'})
+        grille = Document((self.public / 'product/hamster-70-bottom-mesh.html').read_text()).root
+        section, = grille.find('nav', **{'class': 'model-links'})
+        self.assertEqual([a.text() for a in section.find('small')], ['Height: 34 cm', 'Height: 39.5 cm'])
+        self.assertIn('bottom grille is optional', section.text())
+        double = Document((self.public / 'product/bird-490-double-transparent-door.html').read_text()).root
+        guide, = double.find(id='procurement-guide')
+        for detail in ('10 kg packed', '11.83 kg packed', 'one cage per 51 × 51 × 27 cm carton'):
+            self.assertIn(detail, guide.text())
 
     def test_bird_baths_are_listed_and_ordered_independently(self):
         slugs = ['bird-bathroom-small', 'bird-space-bathroom-regular', 'bird-space-bathroom-grate']

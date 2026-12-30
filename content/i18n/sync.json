@@ -224,7 +224,8 @@
     "catalog.opening": "16f937ff8da5aceb22d280334c140a3626eb714b9404ac8ae3b06cd9a1324cb3",
     "catalog.contact": "3fdb6f79a0952d9b89998c69c3c3acacfe6cddacb784d79a82c099d99464d46c",
     "catalog.tube": "edc63afa2580b572b8c60e478826a2b43fb103a4c16e517ffd74114e829b9ef5",
-    "catalog.wire": "2b21db5e9ac9500c1a2c8f0b7c2c2151608d44118c0fc261068ef677030d9573",
+    "catalog.wire": "afd56925abee263a0e106d302f2b905c606b6bb7b2501824cc5d4fc600003295",
+    "catalog.wireAnswer": "969ab9fa509f09d5835cad6483cf8fa4aa5bf54e741f9c1e3276f4b0a06eba46",
     "catalog.custom": "2b2e28c3dd322d133724b2bc20a78ff908f74c065e4fb88c77b3ff1eca41a72b"
   }
 }

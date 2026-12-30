@@ -183,6 +183,8 @@
     "MOQ: 500 pcs per model. Orders must be placed in full-carton quantities; units per carton are not yet confirmed.": "最小ロットは各モデル500個です。箱単位でご注文ください。一箱あたりの入数は未確定です。"
   },
   "ui": {
+    "Please quote {item}.": "次の商品の見積もりをお願いします。{item}",
+    "please confirm this option": "この仕様は要確認",
     "Bird Cages & Habitats · Travel Carriers": "鳥かご・飼育用品 · キャリーケージ",
     "Bird Cages & Habitats · Accessories": "鳥かご・飼育用品 · アクセサリー",
     "Bird Cages & Habitats · Smart Bird Products": "鳥かご・飼育用品 · 鳥用スマート用品",
@@ -830,6 +832,11 @@
     "tube connectors for side-opening models": "側面開口部付きモデル用トンネル接続パーツ"
   },
   "products": {
+    "The 490 double-layer cage with transparent doors weighs 10 kg packed. The splash-proof version weighs 11.83 kg packed. Both ship one cage per 51 × 51 × 27 cm carton.": "490 透明扉付き鳥かご（2段）の梱包重量は通常タイプが10 kg、飛び散り防止ガード付きが11.83 kgです。どちらも1箱に1台入りで、外箱のサイズは51 × 51 × 27 cmです。",
+    "Travel cages for this feeding set": "この給餌セットに対応するキャリーケージ",
+    "Both 70 folding cages come with a mesh top. The bottom grille is optional. Add it to your cage order if needed.": "70 折りたたみケージの標準型とハイタイプには、どちらも天面の網が付属します。底網はオプションです。必要な場合はケージと一緒にご注文ください。",
+    "Height: 34 cm": "高さ 34 cm",
+    "Height: 39.5 cm": "高さ 39.5 cm",
     "🔍 Click image to zoom | Click thumbnails to switch": "🔍 画像を押して拡大・サムネイルで切り替え",
     "Product Size (W×D×H)": "製品寸法（幅×奥行×高さ）",
     "Carton Size (W×D×H)": "外箱寸法（幅×奥行×高さ）",
@@ -1098,7 +1105,7 @@
     "14.6 (20 pcs) kg": "14.6 kg（20個）",
     "HIPS + ABS + powder-coated wire / powder-coated 304 stainless steel option": "HIPS、ABS、粉体塗装した金属線／粉体塗装したステンレス鋼304も選択可",
     "White; Pink; Blue": "ホワイト、ピンク、ブルー",
-    "Iron wire construction. Each product is individually packed in one carton. MOQ: 50 pcs per color.": "鉄線製。商品ごとに個別に箱詰めします。最小注文数量は各色50個です。",
+    "Choose powder-coated iron wire or powder-coated 304 stainless steel wire. Each cage comes in its own carton. The minimum order is 50 cages per color.": "網の材質は鉄線または304ステンレス線で、どちらも粉体塗装仕上げです。一箱に一台ずつ梱包します。最小注文数量は各色50台です。",
     "216 sets per carton. No individual packaging. Custom packaging available upon request. Gross weight 19.8kg per carton.": "一箱216セット入り。個別包装なし。ご要望に応じて梱包のカスタマイズが可能です。箱あたりの総重量は19.8 kgです。",
     "Fits 400, 470, 490 and 650 bird cages and the 42 travel cage. Does not fit 23, 26 or 30 travel cages.": "400、470、490、650の鳥かごと42外出用ケージに対応します。23、26、30の外出用ケージには対応しません。",
     "White; Blue; Pink; Gray": "ホワイト、ブルー、ピンク、グレー",
@@ -1658,5 +1665,14 @@
     "For the same door type, combine iron wire and 304 stainless steel mesh options to reach 100 cages.": "扉の種類が同じなら、鉄線仕様と304ステンレス鋼仕様を合わせて100台からご注文いただけます。",
     "For private labels, logo printing, custom colors or custom packaging, ask us to confirm the minimum when you request a quote.": "自社ブランド、ロゴ印刷、特注色、指定の梱包の最低発注数量は、お見積もりの際にご確認ください。",
     "Tell us the quantity for each door and wire option and the destination market.": "扉と金網の組み合わせごとの数量と仕向け先をお知らせください。"
+  },
+  "sourcingPaths": {
+    "What are you sourcing?": "どの製品をお探しですか？",
+    "Compare bird cages": "鳥かごを比較",
+    "Door styles, materials and dimensions": "扉の種類・素材・サイズ",
+    "Compare hamster cages": "ハムスターケージを比較",
+    "Side openings and folding cage heights": "側面の開口部の有無と折りたたみ式ケージの高さ",
+    "Plan a custom product": "特注品について相談する",
+    "Start with a 3D drawing or a sample": "まずは3D図面または実物サンプルをご用意ください"
   }
 }

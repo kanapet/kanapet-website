@@ -632,6 +632,17 @@ def sync_page(source, product, categories):
     elif slug in PRIORITY:
         kind = 'bird' if product['category'] == 'bird-cages' else 'hamster'
         paragraph = ('Compare the door configuration and overall dimensions with other bird cage models. Confirm the required material option and any stand or accessory as separate line items in your quote.' if kind == 'bird' else 'Compare overall dimensions with other transparent and folding hamster cage models. Confirm the included configuration and accessory compatibility before choosing wheels, tunnels or an enclosure.')
+        if slug == 'bird-490-double-transparent-door':
+            # Stop if either carton or either mesh version changes before the copy is reviewed.
+            variants = {p['slug']: p for p in categories['_products']}
+            for model, weight in [(slug, '10'), ('bird-490-double-splash-proof', '11.83')]:
+                other = variants[model]
+                if (other.get('meas') != '51 × 51 × 27' or str(other.get('pcs_per_ctn')) != '1'
+                        or other.get('gross_weight') != f'Wire: {weight}; 304 stainless steel: {weight}'):
+                    raise ValueError('Review 490 double-layer carton comparison for ' + model)
+            paragraph = ('The 490 double-layer cage with transparent doors weighs 10 kg packed. '
+                         'The splash-proof version weighs 11.83 kg packed. '
+                         'Both ship one cage per 51 × 51 × 27 cm carton.')
         section = '<section id="procurement-guide" style="margin:24px 0;"><h2 style="font-size:20px;">Wholesale ordering guide</h2><p>' + paragraph + '</p><p>Send this model name, order quantity, destination market and any color or packaging requirements. Confirm the final specification, carton arrangement and customization scope with our team.</p><p><a href="/' + kind + '-cages.html">Compare ' + kind + ' cage models</a> · <a href="/oem-odm.html">Explore OEM &amp; ODM services</a> · <a href="/contact.html?product=' + quote(product['name'], safe='') + '">Request a model quote</a></p></section>'
         if product.get('series') == 'hamster-transparent-cage':
             section = '<section id="procurement-guide" style="margin:24px 0;"><h2 style="font-size:20px;">43, 62 and 75: model and version guide</h2>' + transparent_cage_guide(categories['_products']) + '<p>When requesting a quote, specify the model and whether you need openings. For opening versions of the 43 and 62 models, select tunnels and connectors separately or request a bundle. They are not included in the cage package.</p><p><a href="/hamster-cages.html">Compare hamster cage models</a> · <a href="/contact.html?product=' + quote(product['name'], safe='') + '">Request a model quote</a></p></section>'
@@ -769,6 +780,14 @@ def sync_page(source, product, categories):
         "Made from food-grade, pet-safe materials",
         "Designed for routine installation, use and cleaning",
     )
+    if (product["category"].endswith("-accessories") or product["category"] == "smart-pet-products") and not product.get("features"):
+        # Remove only legacy boilerplate. Never infer a negative fit from missing data.
+        source = source.replace(
+            "<li>Designed for routine installation, use and cleaning</li><li>Easy to install and clean</li>",
+            "<li>Designed for routine installation, use and cleaning</li>",
+        )
+        source = source.replace("<li>Compatible with most standard cage models</li>", "")
+        source = source.replace("<li>Available in multiple colors and sizes</li>", "")
     if slug == "bird-490-climbing-rack":
         # The generic cage template mentions doors and trays that do not describe this stand.
         product = dict(product, features=[
@@ -963,9 +982,16 @@ def llms_catalog(products, categories):
             if size:
                 facts.append("size " + size)
             moq = format_moq(product.get("moq"))
-            facts.append("MOQ " + (moq or "contact for order-specific quantity"))
-            if product.get("material"):
-                facts.append(product["material"])
+            snippet = ACCESSORY_SNIPPETS.get(product["slug"])
+            if snippet and product.get("moq") == snippet[0]:
+                # Non-numeric order terms already appear in the approved description.
+                facts = [meta_description(product, category["name"])]
+                if product["slug"] == "hamster-universal-wheel":
+                    facts[0] += f" Material: {product['material']}."
+            else:
+                facts.append("MOQ " + (moq or "contact for order-specific quantity"))
+                if product.get("material"):
+                    facts.append(product["material"])
             if product["category"] == "bird-baths":
                 facts.append("available wholesale without a cage purchase")
             for key in ('fit_note', 'expansion_note'):

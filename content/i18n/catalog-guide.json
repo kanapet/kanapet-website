@@ -20,7 +20,8 @@
     "contact": "Ask KANAPET for the minimum order quantity.",
     "tube": "Quantity depends on the compatible tube order.",
     "custom": "Can I request a custom color?",
-    "wire": "How is the wire version packed?"
+    "wire": "What wire options and packing are available for the 42 travel cage?",
+    "wireAnswer": "Choose powder-coated iron wire or powder-coated 304 stainless steel wire. Each cage comes in its own carton."
   },
   "zh": {
     "title": "{name}批发",
@@ -43,7 +44,8 @@
     "contact": "具体起订量请咨询 KANAPET。",
     "tube": "订购数量根据配套管道的订单确定。",
     "custom": "颜色可以定制吗？",
-    "wire": "铁线款如何包装？"
+    "wire": "42 外带鸟笼有哪两种笼网？怎么装箱？",
+    "wireAnswer": "笼网可选喷塑铁丝或喷塑 304 不锈钢。每笼独立装一箱。"
   },
   "ja": {
     "title": "{name}の卸売",
@@ -66,7 +68,8 @@
     "contact": "最小注文数量はKANAPETにお問い合わせください。",
     "tube": "注文数量は対応するパイプの注文に合わせて決まります。",
     "custom": "色の指定はできますか？",
-    "wire": "鉄線タイプの梱包方法は？"
+    "wire": "42 鳥用キャリーケージの網の材質と梱包方法は？",
+    "wireAnswer": "網の材質は鉄線または304ステンレス線で、どちらも粉体塗装仕上げです。一箱に一台ずつ梱包します。"
   },
   "es": {
     "title": "{name} al por mayor",
@@ -89,7 +92,8 @@
     "contact": "Consulte el pedido mínimo con KANAPET.",
     "tube": "La cantidad depende del pedido de túneles compatibles.",
     "custom": "¿Puedo personalizar el color?",
-    "wire": "¿Cómo se embala la versión de alambre?"
+    "wire": "¿Qué tipos de malla y embalaje tiene el transportín 42 para aves?",
+    "wireAnswer": "Puede elegir entre alambre de hierro y alambre de acero inoxidable 304, ambos con recubrimiento en polvo. Cada transportín se entrega en una caja individual."
   },
   "it": {
     "title": "{name} all’ingrosso",
@@ -112,6 +116,7 @@
     "contact": "Chiedi a KANAPET il quantitativo minimo d’ordine.",
     "tube": "La quantità dipende dall’ordine dei tubi compatibili.",
     "custom": "Si può personalizzare il colore?",
-    "wire": "Come viene imballata la versione in filo di ferro?"
+    "wire": "Quali tipi di rete e di imballaggio sono disponibili per il trasportino 42 per uccelli?",
+    "wireAnswer": "Puoi scegliere fra filo di ferro e filo di acciaio inox 304, entrambi verniciati a polvere. Ogni trasportino viene imballato in una scatola singola."
   }
 }

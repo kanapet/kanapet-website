@@ -150,8 +150,9 @@
       pending.fields = {};
       for (const key of ['name','company','email','country','product','message']) {
         const field = form.elements.namedItem(key);
-        if (!field?.value) continue;
-        if (key === 'product' && field.value === kpText(incoming.get('product'))) continue;
+        if (!field) continue;
+        // Translate untouched catalog choices again, but preserve an edit or an explicit clear.
+        if (key === 'product' ? field.value === field.defaultValue : !field.value) continue;
         pending.fields[key] = field.value;
       }
     }

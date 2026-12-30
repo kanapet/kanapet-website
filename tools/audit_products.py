@@ -157,6 +157,14 @@ def moq_parts(value):
     return Decimal(quantity), units.get(unit, unit), condition
 
 
+ACCESSORY_ORDER_TERMS = {
+    ('bird-seed-huller', 'Contact us'): 'Contact us for the minimum order quantity.',
+    ('hamster-wheel-adapter', 'Selected with cage order'): 'Select this set with your cage order.',
+    ('hamster-70-bottom-mesh', 'Selected with cage order'): 'Select the grille with your cage order.',
+    ('hamster-universal-wheel', 'No fixed MOQ; selected with cage order'): 'No fixed MOQ. Select this set with your cage order.',
+}
+
+
 class Audit:
     def __init__(self, root):
         self.root = Path(root).resolve()
@@ -369,12 +377,7 @@ class Audit:
             actual, line = specs.get('MOQ', ('', None))
             self.moq(actual, moq, path, 'PAGE_MOQ', line)
             match = re.search(r'MOQ from (.*?)\.(?:\s|$)', description)
-            expected_note = {
-                ('bird-seed-huller', 'Contact us'): 'Contact us for the minimum order quantity.',
-                ('hamster-wheel-adapter', 'Selected with cage order'): 'Select this set with your cage order.',
-                ('hamster-70-bottom-mesh', 'Selected with cage order'): 'Select the grille with your cage order.',
-                ('hamster-universal-wheel', 'No fixed MOQ; selected with cage order'): 'No fixed MOQ. Select this set with your cage order.',
-            }.get((p['slug'], moq))
+            expected_note = ACCESSORY_ORDER_TERMS.get((p['slug'], moq))
             if expected_note:
                 if not description.endswith(expected_note) or match:
                     self.issue('SEO_MOQ', path, 'accessory order terms mismatch')
@@ -546,6 +549,20 @@ class Audit:
                 size = size_text(p.get('size'))
                 if size and size not in rest:
                     self.issue('LLMS_SIZE', path, f'{slug}: missing/mismatching size', line=line)
+                # The four non-numeric summaries express ordering conditions as sentences.
+                # Keep the size check above and verify each material against catalog data.
+                terms = ACCESSORY_ORDER_TERMS.get((slug, str(p.get('moq'))))
+                if terms:
+                    material = p.get('material')
+                    expected = {('bird-seed-huller', 'ABS+PET'): 'ABS and PET',
+                                ('hamster-70-bottom-mesh', 'Powder-Coated Wire'): 'powder-coated wire'}.get(
+                                    (slug, material), material)
+                    if not expected or not re.search(r'\b' + re.escape(expected) + r'\b', rest):
+                        self.issue('LLMS_MATERIAL', path, f'{slug}: missing/mismatching material', line=line)
+                    suffix = ' Material: ABS.' if slug == 'hamster-universal-wheel' else ''
+                    if not rest.endswith(terms + suffix) or rest.count('MOQ') != terms.count('MOQ'):
+                        self.issue('LLMS_MOQ', path, f'{slug}: incorrect accessory order terms', line=line)
+                    continue
                 moq = re.search(r'MOQ ([^,]+)', rest)
                 if p.get('moq') not in (None, ''):
                     self.moq(moq.group(1).strip() if moq else '', str(p['moq']), path, 'LLMS_MOQ', line)

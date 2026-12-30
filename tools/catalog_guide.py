@@ -8,7 +8,7 @@ LABELS = read_json(Path(__file__).resolve().parents[1] / 'content/i18n/catalog-g
 FIELDS = {'title':('name',), 'item':('name',), 'size':('size',), 'minimum':('moq',),
           'order':('order',), 'packed':(), 'attachment':(), 'connection':(), 'missing':(),
           'sizes':(), 'terms':(), 'stand':(), 'purchase':(), 'colors':(), 'rings':(),
-          'baths':(), 'opening':(), 'contact':(), 'tube':(), 'custom':(), 'wire':()}
+          'baths':(), 'opening':(), 'contact':(), 'tube':(), 'custom':(), 'wire':(), 'wireAnswer':()}
 
 def copy_groups(languages):
     if set(LABELS) != set(languages):
@@ -84,8 +84,12 @@ def catalog_copy(product, code, language):
             answer=label(note)
         if slug in ('hamster-tube-anti-chew-ring','hamster-pipe-joint'):
             question=t['rings']
-        elif slug=='bird-travel-42' and note.startswith('Iron wire construction.'):
+        elif slug=='bird-travel-42':
             question=t['wire']
+            # The first answer already gives the minimum order per color.
+            if not answer.startswith(t['wireAnswer'].rstrip('.。')):
+                raise ValueError(f'{code} 42 travel cage answer differs from the confirmed note')
+            answer=t['wireAnswer']
         elif note=='Colors can be customized.':
             question=t['custom']
         elif slug in ('bird-400-wire','bird-470-wire','hamster-multifunction-wall-mount','bird-seed-huller'):

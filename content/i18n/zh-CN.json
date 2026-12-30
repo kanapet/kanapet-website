@@ -1,5 +1,7 @@
 {
   "ui": {
+    "Please quote {item}.": "您好，请问这款产品怎么报价？{item}",
+    "please confirm this option": "请确认此选项",
     "Bird Cages & Habitats · Travel Carriers": "鸟笼与鸟用品 · 外带笼",
     "Bird Cages & Habitats · Accessories": "鸟笼与鸟用品 · 配件",
     "Bird Cages & Habitats · Smart Bird Products": "鸟笼与鸟用品 · 智能鸟用品",
@@ -731,6 +733,11 @@
     "Address: Foshan, Guangdong, China": "地址　中国广东省佛山市"
   },
   "products": {
+    "The 490 double-layer cage with transparent doors weighs 10 kg packed. The splash-proof version weighs 11.83 kg packed. Both ship one cage per 51 × 51 × 27 cm carton.": "490 透明门双层鸟笼每箱毛重 10 kg，双层防溅款每箱毛重 11.83 kg。两款均为一笼一箱，外箱尺寸均为 51 × 51 × 27 cm。",
+    "Travel cages for this feeding set": "适配这款喂食套装的外带笼",
+    "Both 70 folding cages come with a mesh top. The bottom grille is optional. Add it to your cage order if needed.": "70 折叠笼标准款和加高款都配有顶网。底网为选配件，如有需要，请随笼选购。",
+    "Height: 34 cm": "高度 34 cm",
+    "Height: 39.5 cm": "高度 39.5 cm",
     "🔍 Click image to zoom | Click thumbnails to switch": "点击主图放大，选择下方缩略图切换视角",
     "Material": "材质",
     "Product Size (W×D×H)": "产品尺寸（宽 × 深 × 高）",
@@ -970,7 +977,7 @@
     "Compare travel cages (4 models)": "外带鸟笼对比（4 款）",
     "10.5 (20 pcs) kg": "10.5 kg（20 件）",
     "14.6 (20 pcs) kg": "14.6 kg（20 件）",
-    "Iron wire construction. Each product is individually packed in one carton. MOQ: 50 pcs per color.": "铁丝结构，每件独立装箱，每色 50 件起订。",
+    "Choose powder-coated iron wire or powder-coated 304 stainless steel wire. Each cage comes in its own carton. The minimum order is 50 cages per color.": "笼网可选喷塑铁丝或喷塑 304 不锈钢。每笼独立装一箱，每色 50 笼起订。",
     "HIPS + ABS + powder-coated wire / powder-coated 304 stainless steel option": "HIPS、ABS、喷粉铁丝，可选喷粉 304 不锈钢丝",
     "216 sets per carton. No individual packaging. Custom packaging available upon request. Gross weight 19.8kg per carton.": "每箱 216 套，无单独包装，可按需定制包装。每箱毛重 19.8 kg。",
     "MOQ is 50 pieces per color. Each product is individually packed in a carton. Custom packaging is available.": "每色 50 件起订。每件独立纸箱包装，可定制包装。",
@@ -1667,5 +1674,14 @@
     "For the same door type, combine iron wire and 304 stainless steel mesh options to reach 100 cages.": "同一门型的铁网款和 304 不锈钢网款可以合计 100 件起订。",
     "For private labels, logo printing, custom colors or custom packaging, ask us to confirm the minimum when you request a quote.": "贴牌、加印标志、改色或定制包装的起订量，请在询价时确认。",
     "Tell us the quantity for each door and wire option and the destination market.": "询价时请按门型和网材分别列明数量，并说明目标市场。"
+  },
+  "sourcingPaths": {
+    "What are you sourcing?": "您想采购什么？",
+    "Compare bird cages": "对比鸟笼",
+    "Door styles, materials and dimensions": "查看门型、材质和尺寸",
+    "Compare hamster cages": "对比仓鼠笼",
+    "Side openings and folding cage heights": "查看侧孔选项和折叠笼高度",
+    "Plan a custom product": "了解产品定制",
+    "Start with a 3D drawing or a sample": "先准备三维图纸或实物样品"
   }
 }

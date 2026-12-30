@@ -98,6 +98,12 @@ def model_links(product, catalog):
             (key, label, '') for key, label in STANDARD_490.items() if key != slug
         ])
 
+    if slug == 'travel-feeding-set':
+        models = product.get('compatible_with', [])
+        if set(models) != {'bird-travel-23', 'bird-travel-26', 'bird-travel-30'} or len(models) != 3:
+            raise ValueError('Review travel feeding set compatibility before updating links')
+        return panel('Travel cages for this feeding set', '', [(key, None, '') for key in models])
+
     if product['category'] not in ('hamster-cages', 'hamster-accessories'):
         return ''
 
@@ -119,7 +125,16 @@ def model_links(product, catalog):
         elif slug == CASTER:
             note = 'Select the caster adapters with your cage order.'
         elif slug == GRILLE:
-            note = 'Select the bottom grille separately when ordering your cage.'
+            versions = {'hamster-70-folding-low': ('70 × 43 × 34', 'Height: 34 cm'),
+                        'hamster-70-folding-high': ('70 × 43 × 39.5', 'Height: 39.5 cm')}
+            if set(fits[slug]) != set(versions) or any(
+                catalog[k]['size'] != dims or 'Standard mesh top' not in catalog[k].get('notes', '')
+                for k, (dims, _) in versions.items()
+            ):
+                raise ValueError('Review cage height and mesh top before changing the bottom grille guide')
+            note = ('Both 70 folding cages come with a mesh top. '
+                    'The bottom grille is optional. Add it to your cage order if needed.')
+            return panel('Matching cage models', note, [(key, None, versions[key][1]) for key in fits[slug]])
         else:
             note = 'For mounting a running wheel or water bottle. Confirm the attachment dimensions before ordering.'
         return panel('Matching cage models', note, [(key, None, '') for key in fits[slug]])

@@ -183,6 +183,8 @@
     "MOQ: 500 pcs per model. Orders must be placed in full-carton quantities; units per carton are not yet confirmed.": "Minimo di 500 pezzi per modello. Si accettano solo cartoni interi. Il numero di pezzi per cartone è ancora da confermare."
   },
   "ui": {
+    "Please quote {item}.": "Posso avere un preventivo per questo prodotto? {item}",
+    "please confirm this option": "opzione da confermare",
     "Bird Cages & Habitats · Travel Carriers": "Gabbie e habitat per uccelli · Trasportini",
     "Bird Cages & Habitats · Accessories": "Gabbie e habitat per uccelli · Accessori",
     "Bird Cages & Habitats · Smart Bird Products": "Gabbie e habitat per uccelli · Accessori smart per uccelli",
@@ -830,6 +832,11 @@
     "tube connectors for side-opening models": "raccordi per tubi per modelli con aperture laterali"
   },
   "products": {
+    "The 490 double-layer cage with transparent doors weighs 10 kg packed. The splash-proof version weighs 11.83 kg packed. Both ship one cage per 51 × 51 × 27 cm carton.": "Il peso lordo della gabbia 490 a due piani con sportelli trasparenti è di 10 kg, quello della versione con pannelli paraspruzzi è di 11,83 kg. Entrambe vengono spedite in scatole da 51 × 51 × 27 cm, una gabbia per scatola.",
+    "Travel cages for this feeding set": "Trasportini compatibili con questo kit di alimentazione",
+    "Both 70 folding cages come with a mesh top. The bottom grille is optional. Add it to your cage order if needed.": "Entrambe le gabbie pieghevoli 70 hanno il tetto in rete. La griglia di fondo è opzionale. Se necessaria, aggiungila all’ordine della gabbia.",
+    "Height: 34 cm": "Altezza 34 cm",
+    "Height: 39.5 cm": "Altezza 39,5 cm",
     "🔍 Click image to zoom | Click thumbnails to switch": "🔍 Tocca la foto per ingrandirla e le miniature per cambiare vista",
     "Product Size (W×D×H)": "Misure del prodotto (larghezza × profondità × altezza)",
     "Carton Size (W×D×H)": "Misure del cartone (larghezza × profondità × altezza)",
@@ -1098,7 +1105,7 @@
     "14.6 (20 pcs) kg": "14,6 kg (20 pezzi)",
     "HIPS + ABS + powder-coated wire / powder-coated 304 stainless steel option": "HIPS, ABS e filo metallico verniciato a polvere. Opzione in acciaio inox 304 verniciato a polvere",
     "White; Pink; Blue": "Bianco, rosa e blu",
-    "Iron wire construction. Each product is individually packed in one carton. MOQ: 50 pcs per color.": "Struttura in filo di ferro. Ogni articolo è imballato in un cartone singolo. Ordine minimo di 50 pezzi per colore.",
+    "Choose powder-coated iron wire or powder-coated 304 stainless steel wire. Each cage comes in its own carton. The minimum order is 50 cages per color.": "Puoi scegliere fra filo di ferro e filo di acciaio inox 304, entrambi verniciati a polvere. Ogni trasportino viene imballato in una scatola singola. L’ordine minimo è di 50 unità per colore.",
     "216 sets per carton. No individual packaging. Custom packaging available upon request. Gross weight 19.8kg per carton.": "216 set per cartone, senza confezione singola. Imballaggio personalizzato su richiesta. Peso lordo di 19,8 kg per cartone.",
     "Fits 400, 470, 490 and 650 bird cages and the 42 travel cage. Does not fit 23, 26 or 30 travel cages.": "Compatibile con le gabbie per uccelli 400, 470, 490 e 650 e con il trasportino 42. Non compatibile con i trasportini 23, 26 o 30.",
     "White; Blue; Pink; Gray": "Bianco, blu, rosa e grigio",
@@ -1658,5 +1665,14 @@
     "For the same door type, combine iron wire and 304 stainless steel mesh options to reach 100 cages.": "A parità di tipo di anta, puoi combinare gabbie con rete in ferro e in acciaio inox 304 per raggiungere il minimo di 100 unità.",
     "For private labels, logo printing, custom colors or custom packaging, ask us to confirm the minimum when you request a quote.": "Per il tuo marchio, la stampa del logo, i colori su richiesta o gli imballaggi personalizzati, chiedi conferma del quantitativo minimo al momento del preventivo.",
     "Tell us the quantity for each door and wire option and the destination market.": "Indica le quantità per tipo di anta e materiale della rete, oltre al mercato di destinazione."
+  },
+  "sourcingPaths": {
+    "What are you sourcing?": "Quale prodotto cerchi?",
+    "Compare bird cages": "Confronta le gabbie per uccelli",
+    "Door styles, materials and dimensions": "Tipi di sportello, materiali e dimensioni",
+    "Compare hamster cages": "Confronta le gabbie per criceti",
+    "Side openings and folding cage heights": "Aperture laterali e altezze delle gabbie pieghevoli",
+    "Plan a custom product": "Progetta un prodotto su misura",
+    "Start with a 3D drawing or a sample": "Inizia con un disegno 3D o un campione fisico"
   }
 }

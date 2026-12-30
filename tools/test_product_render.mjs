@@ -161,6 +161,10 @@ for (const item of catalog) {
   const legacy = render(item, catalog).get('product-detail').innerHTML;
   const page = readFileSync(new URL('../public/product/' + item.slug + '.html', import.meta.url), 'utf8');
   for (const html of [legacy, page]) {
+    if ((item.category.endsWith('-accessories') || item.category === 'smart-pet-products') && !item.features?.length) {
+      assert.doesNotMatch(html, /Compatible with most standard cage models|Available in multiple colors and sizes|Made from food-grade, pet-safe materials/, item.id);
+      assert.doesNotMatch(html, /routine installation, use and cleaning<\/li>\s*<li>Easy to install and clean/, item.id);
+    }
     const links = recommendations(html);
     assert.deepEqual(links.sort(), [...expected].sort(), item.id + ' confirmed links');
     assert.equal(html.includes('class="compatible-accessories-section"'), expected.length > 0, item.id);

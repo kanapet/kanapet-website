@@ -115,6 +115,7 @@ function selectProductImageVariant(productId, change) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
+  updateQuoteLinks(detail, product);
   detail.dispatchEvent(new CustomEvent('kanapet:variant-image', {detail:{variant, selection, label}}));
 }
 
@@ -582,10 +583,8 @@ function renderProductDetail() {
     ];
   } else if (isAccessory) {
     keyFeatures = [
-      'Made from food-grade, pet-safe materials',
-      'Easy to install and clean',
-      ...(p.fit_note ? [] : ['Compatible with most standard cage models']),
-      'Available in multiple colors and sizes',
+      // Fit, material grades, sizes and colors must come from this product's data.
+      'Designed for routine installation, use and cleaning',
       'Bulk pricing available for wholesale orders'
     ];
   } else {
@@ -1026,6 +1025,69 @@ function setupFilters() {
   document.querySelectorAll('[data-catalog-controls]').forEach(el => { el.hidden = false; });
 }
 
+const QUOTE_OPTIONS = ['material', 'color', 'configuration'];
+
+// A quote contains only the dimensions the buyer could select on this model.
+// Use catalog keys between pages so switching languages translates the entire choice.
+function quoteProductText(params) {
+  const name = params.get('product');
+  if (!name) return '';
+  const plain = kpText(name);
+  const item = products.find(p => p.name === name);
+  if (!item?.image_variants?.length || params.getAll('product').length !== 1) return plain;
+  const choices = {
+    material: item.material_options?.map(m => m.name),
+    color: item.colors,
+    configuration: item.configuration_options
+  };
+  const selection = {};
+  for (const key of QUOTE_OPTIONS) {
+    const raw = params.getAll(key);
+    if (!(choices[key]?.length > 1)) {
+      if (raw.length) return plain;
+      continue;
+    }
+    if (raw.length !== 1 || !choices[key].includes(raw[0])) return plain;
+    selection[key] = raw[0];
+  }
+  const labels = Object.values(selection).map(kpText);
+  if (!labels.length) return plain;
+  let text = plain + ' — ' + labels.join(' / ');
+  if (!resolveProductImageVariant(item, selection)) {
+    text += ' (' + kpText('please confirm this option') + ')';
+  }
+  // Never send a truncated option to the inquiry worker.
+  return text.length <= 160 ? text : plain;
+}
+
+function updateQuoteLinks(detail, product) {
+  const params = new URLSearchParams({product: product.name});
+  for (const button of detail.querySelectorAll('[data-variant-dimension][aria-pressed="true"]')) {
+    params.set(button.dataset.variantDimension, button.dataset.variantValue);
+  }
+  const text = quoteProductText(params);
+  if (text === kpText(product.name)) return;
+  // Both header CTAs are quote actions. Leave general Contact and the 650 pair intact.
+  const actions = [
+    ...detail.querySelectorAll('a[href*="contact.html?"]'),
+    ...document.querySelectorAll('header a.nav-cta[href*="contact.html"]')
+  ];
+  for (const link of actions) {
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !url.pathname.endsWith('/contact.html')) continue;
+    if (url.searchParams.get('product') !== product.name &&
+        !(link.classList.contains('nav-cta') && !url.searchParams.has('product'))) continue;
+    for (const [key, value] of params) url.searchParams.set(key, value);
+    link.href = url.href;
+  }
+  const message = kpText('Please quote {item}.').replace('{item}', () => text);
+  for (const link of document.querySelectorAll('.inquiry-box a[href^="https://wa.me/"], a.whatsapp-float[href^="https://wa.me/"]')) {
+    const url = new URL(link.href);
+    url.searchParams.set('text', message);
+    link.href = url.href;
+  }
+}
+
 // Contact form — prefill product if coming from product page
 function setupContactForm() {
   const form = document.getElementById('inquiry-form');
@@ -1034,7 +1096,22 @@ function setupContactForm() {
   const product = params.get('product');
   if (product) {
     const productField = form.querySelector('[name="product"]');
-    if (productField) productField.value = kpText(product);
+    if (productField) {
+      const value = quoteProductText(params);
+      productField.defaultValue = value;
+      // Keep a complete, editable selection visible even on narrow phones.
+      // A general contact form, a partial link or a buyer already typing keeps its input.
+      if (value !== kpText(product) && productField.value === value && document.activeElement !== productField) {
+        const summary = document.createElement('textarea');
+        summary.id = productField.id;
+        summary.name = productField.name;
+        summary.placeholder = productField.placeholder;
+        summary.rows = 5;
+        summary.style.cssText = 'display:block;field-sizing:content;line-height:1.5;min-height:3.4em;resize:vertical';
+        summary.defaultValue = value;
+        productField.replaceWith(summary);
+      }
+    }
   }
 
   let status = form.querySelector('[data-inquiry-status]');

@@ -183,6 +183,8 @@
     "MOQ: 500 pcs per model. Orders must be placed in full-carton quantities; units per carton are not yet confirmed.": "Mínimo de 500 unidades por modelo. Solo se admiten cajas completas. La cantidad por caja aún está por confirmar."
   },
   "ui": {
+    "Please quote {item}.": "¿Podrían enviarme un presupuesto para este producto? {item}",
+    "please confirm this option": "confirmen esta opción, por favor",
     "Bird Cages & Habitats · Travel Carriers": "Jaulas y hábitats para aves · Transportines",
     "Bird Cages & Habitats · Accessories": "Jaulas y hábitats para aves · Accesorios",
     "Bird Cages & Habitats · Smart Bird Products": "Jaulas y hábitats para aves · Accesorios inteligentes para aves",
@@ -830,6 +832,11 @@
     "tube connectors for side-opening models": "conectores de tubos para modelos con aberturas laterales"
   },
   "products": {
+    "The 490 double-layer cage with transparent doors weighs 10 kg packed. The splash-proof version weighs 11.83 kg packed. Both ship one cage per 51 × 51 × 27 cm carton.": "La jaula 490 de dos niveles con puertas transparentes pesa 10 kg con embalaje. La versión con protectores antisalpicaduras pesa 11,83 kg con embalaje. Ambas se envían en cajas de 51 × 51 × 27 cm, una jaula por caja.",
+    "Travel cages for this feeding set": "Transportines compatibles con este kit de alimentación",
+    "Both 70 folding cages come with a mesh top. The bottom grille is optional. Add it to your cage order if needed.": "Las dos jaulas plegables 70 incluyen un techo de malla. La rejilla de fondo es opcional. Si la necesita, añádala al pedido de la jaula.",
+    "Height: 34 cm": "Altura de 34 cm",
+    "Height: 39.5 cm": "Altura de 39,5 cm",
     "🔍 Click image to zoom | Click thumbnails to switch": "🔍 Pulse la imagen para ampliarla y las miniaturas para cambiar de vista",
     "Product Size (W×D×H)": "Medidas del producto (ancho × fondo × alto)",
     "Carton Size (W×D×H)": "Medidas de la caja (ancho × fondo × alto)",
@@ -1098,7 +1105,7 @@
     "14.6 (20 pcs) kg": "14,6 kg (20 unidades)",
     "HIPS + ABS + powder-coated wire / powder-coated 304 stainless steel option": "HIPS, ABS y alambre con recubrimiento en polvo. Opción de acero inoxidable 304 con recubrimiento en polvo",
     "White; Pink; Blue": "Blanco, rosa y azul",
-    "Iron wire construction. Each product is individually packed in one carton. MOQ: 50 pcs per color.": "Estructura de alambre de hierro. Cada producto se embala en su propia caja. Pedido mínimo de 50 unidades por color.",
+    "Choose powder-coated iron wire or powder-coated 304 stainless steel wire. Each cage comes in its own carton. The minimum order is 50 cages per color.": "Puede elegir entre alambre de hierro y alambre de acero inoxidable 304, ambos con recubrimiento en polvo. Cada transportín se entrega en una caja individual. El pedido mínimo es de 50 unidades por color.",
     "216 sets per carton. No individual packaging. Custom packaging available upon request. Gross weight 19.8kg per carton.": "216 juegos por caja, sin embalaje individual. Embalaje personalizado bajo petición. Peso bruto de 19,8 kg por caja.",
     "Fits 400, 470, 490 and 650 bird cages and the 42 travel cage. Does not fit 23, 26 or 30 travel cages.": "Compatible con las jaulas para aves 400, 470, 490 y 650 y con la jaula de transporte 42. No es compatible con los modelos de transporte 23, 26 ni 30.",
     "White; Blue; Pink; Gray": "Blanco, azul, rosa y gris",
@@ -1658,5 +1665,14 @@
     "For the same door type, combine iron wire and 304 stainless steel mesh options to reach 100 cages.": "Con el mismo tipo de puerta, puede combinar jaulas con malla de hierro y de acero inoxidable 304 hasta alcanzar el mínimo de 100 unidades.",
     "For private labels, logo printing, custom colors or custom packaging, ask us to confirm the minimum when you request a quote.": "Para marca propia, impresión de logotipos, colores especiales o embalaje personalizado, consulte el pedido mínimo al solicitar la cotización.",
     "Tell us the quantity for each door and wire option and the destination market.": "Indique las cantidades por tipo de puerta y material de la malla, junto con el mercado de destino."
+  },
+  "sourcingPaths": {
+    "What are you sourcing?": "¿Qué producto busca?",
+    "Compare bird cages": "Comparar jaulas para aves",
+    "Door styles, materials and dimensions": "Tipos de puerta, materiales y medidas",
+    "Compare hamster cages": "Comparar jaulas para hámsteres",
+    "Side openings and folding cage heights": "Aberturas laterales y alturas de las jaulas plegables",
+    "Plan a custom product": "Planificar un producto a medida",
+    "Start with a 3D drawing or a sample": "Prepare un plano 3D o una muestra física"
   }
 }
